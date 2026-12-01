@@ -1601,5 +1601,11 @@
   "orMapTitle": "Operating room map",
   "orMapSubtitle": "Who stands where and what everything is, seen from above",
   "orMapIntro": "A typical laparotomy layout seen from above. Tap a number to see who or what it is.",
-  "orMapNote": "The layout changes with the procedure, the patient position and the hospital."
+  "orMapNote": "The layout changes with the procedure, the patient position and the hospital.",
+  "reportUserContentAction": "Report content",
+  "reportUserContentDialogTitle": "Report a mistake or inappropriate content",
+  "publicLibraryTermsTitle": "Before you send it",
+  "publicLibraryTermsText": "Once the team has reviewed it, it will be published under your name and everyone in Instriq will be able to see it. You confirm that:\n• it contains no patient data or details of anyone who could be identified;\n• it is yours or you have the right to share it (text and photos);\n• it is professional content, with no advertising or anything offensive.\nThe team can reject or remove it, and anyone can report it.",
+  "publicLibraryTermsSubmit": "Send for review",
+  "privacyPolicyTitle": "Privacy policy"
 }

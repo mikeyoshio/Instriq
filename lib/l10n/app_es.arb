@@ -1601,5 +1601,11 @@
   "orMapTitle": "Plano del quirófano",
   "orMapSubtitle": "Quién está dónde y qué es cada cosa, visto desde arriba",
   "orMapIntro": "Disposición habitual de una laparotomía vista desde arriba. Toca un número para saber quién es o qué es.",
-  "orMapNote": "La disposición cambia según la intervención, la posición y el centro."
+  "orMapNote": "La disposición cambia según la intervención, la posición y el centro.",
+  "reportUserContentAction": "Denunciar contenido",
+  "reportUserContentDialogTitle": "Denunciar un error o contenido inapropiado",
+  "publicLibraryTermsTitle": "Antes de enviarlo",
+  "publicLibraryTermsText": "Una vez revisado por el equipo, se publicará con tu nombre y lo podrá ver todo el mundo dentro de Instriq. Confirmas que:\n• no incluye datos de pacientes ni de ninguna persona identificable;\n• es tuyo o tienes derecho a compartirlo (textos y fotos);\n• es contenido profesional, sin publicidad ni nada ofensivo.\nEl equipo puede rechazarlo o retirarlo, y cualquier persona puede denunciarlo.",
+  "publicLibraryTermsSubmit": "Enviar a revisión",
+  "privacyPolicyTitle": "Política de privacidad"
 }

@@ -1,3 +1,4 @@
+import '../widgets/report_content_error_button.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
@@ -92,6 +93,15 @@ class PublicEntityDetailScreen extends StatelessWidget {
                       : isTray
                           ? _trayContent(context, l10n, trayVersion!)
                           : _documentContent(context, l10n, documentVersion!),
+                  if (sourceId != null) ...[
+                    const SizedBox(height: 12),
+                    ReportContentErrorButton(
+                      refType: 'public',
+                      refId: sourceId,
+                      userContent: true,
+                      descriptionPrefix: '[${entityKind.name}] ${title ?? ''}',
+                    ),
+                  ],
                   if (authorId != null) ...[
                     const SizedBox(height: 20),
                     ListTile(

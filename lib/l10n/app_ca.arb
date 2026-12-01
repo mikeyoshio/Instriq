@@ -1610,5 +1610,11 @@
   "orMapTitle": "Pla del quiròfan",
   "orMapSubtitle": "Qui és on i què és cada cosa, vist des de dalt",
   "orMapIntro": "Disposició habitual d'una laparotomia vista des de dalt. Toca un número per saber qui és o què és.",
-  "orMapNote": "La disposició canvia segons la intervenció, la postura i el centre."
+  "orMapNote": "La disposició canvia segons la intervenció, la postura i el centre.",
+  "reportUserContentAction": "Denunciar contingut",
+  "reportUserContentDialogTitle": "Denunciar un error o contingut inadequat",
+  "publicLibraryTermsTitle": "Abans d'enviar-ho",
+  "publicLibraryTermsText": "Un cop revisat per l'equip, es publicarà amb el teu nom i el podrà veure tothom dins d'Instriq. Confirmes que:\n• no inclou dades de pacients ni de cap persona identificable;\n• és teu o tens dret a compartir-lo (textos i fotos);\n• és contingut professional, sense publicitat ni res ofensiu.\nL'equip el pot rebutjar o retirar, i qualsevol persona el pot denunciar.",
+  "publicLibraryTermsSubmit": "Enviar a revisió",
+  "privacyPolicyTitle": "Política de privacitat"
 }

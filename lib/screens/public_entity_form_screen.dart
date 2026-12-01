@@ -302,6 +302,7 @@ class _PublicEntityFormScreenState extends State<PublicEntityFormScreen> {
 
   Future<void> _submitForReview() async {
     final l10n = AppLocalizations.of(context)!;
+    if (!await _confirmPublishTerms(l10n) || !mounted) return;
     try {
       await _saveDraft();
     } catch (_) {
@@ -325,6 +326,44 @@ class _PublicEntityFormScreenState extends State<PublicEntityFormScreen> {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.publicLibrarySubmitError(e.toString()))));
       }
     }
+  }
+
+  /// Normes de contingut que cal acceptar abans d'enviar a la Biblioteca
+  /// Pública (política de contingut generat per usuaris de Google Play).
+  Future<bool> _confirmPublishTerms(AppLocalizations l10n) async {
+    var accepted = false;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: Text(l10n.publicLibraryTermsTitle),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.publicLibraryTermsText),
+                CheckboxListTile(
+                  value: accepted,
+                  onChanged: (v) => setDialogState(() => accepted = v ?? false),
+                  title: Text(l10n.communityPhotoConsentCheckbox),
+                  controlAffinity: ListTileControlAffinity.leading,
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+            FilledButton(
+              onPressed: accepted ? () => Navigator.pop(ctx, true) : null,
+              child: Text(l10n.publicLibraryTermsSubmit),
+            ),
+          ],
+        ),
+      ),
+    );
+    return ok == true;
   }
 
   Widget _buildPhotoPicker(AppLocalizations l10n) {

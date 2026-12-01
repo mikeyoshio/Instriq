@@ -462,6 +462,7 @@ Amb això es tanquen les 6 propostes confirmades com a reals pel document de pro
   - Aprendre: targetes de postures i guies i qüestionari "Quina postura?".
   - 19 fotos noves de Wikimedia Commons (llicència lliure, revisades una a una a ull): odontologia, Redon, Tuffier, Pennington, Mogen, shaver, colposcopi i equips d'infermeria. Descartades les que no mostraven la peça (la "bena d'Esmarch" de Commons és un triangular) i els dibuixos.
 - **1.4.0** (2026-11-26, pubspec 1.4.0+13, MSIX 1.4.0.0): primera versió per a Google Play (beta tancada) i nova versió de Microsoft Store.
+  - Política de contingut d'usuaris de Google Play: abans d'enviar a la Biblioteca Pública cal acceptar unes normes (sense dades de pacients, drets sobre textos i fotos, contingut professional); botó «Denunciar contingut» a cada fitxa pública (mateixa cua que «Reportar un error», schema_v75 afegeix el tipus `public`); enllaç a la política de privacitat al perfil.
   - Aprèn: Semblants (qüestionari de peces que es confonen), mesa de Mayo, pla del quiròfan; Flashcards i Qüestionari per bloc funcional.
   - Fitxa: «Com reconèixer-lo» i «No confondre amb» (contingut nou marcat en revisió, amb enllaç a reportar errors).
   - Cerca amb rànquing únic i foto als resultats, quiz sense preguntes impossibles, ECG amb 20 ritmes i tires variables, accessos ràpids (lliscar, tecles), fonts més lleugeres, accessibilitat.

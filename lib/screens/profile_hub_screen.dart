@@ -460,6 +460,17 @@ class _ProfileHubScreenState extends State<ProfileHubScreen> {
                 ],
               ],
               const SizedBox(height: InstriqSpacing.xl),
+              InstriqListItem(
+                icon: Icons.privacy_tip_outlined,
+                title: l10n.privacyPolicyTitle,
+                subtitle: 'instriq.org/privacidad',
+                trailing: const Icon(Icons.open_in_new),
+                onTap: () => launchUrl(
+                  Uri.parse('https://instriq.org/privacidad'),
+                  mode: LaunchMode.externalApplication,
+                ),
+              ),
+              const SizedBox(height: InstriqSpacing.xl),
               InstriqSectionHeader(l10n.socialMediaSectionHeader),
               const SizedBox(height: InstriqSpacing.md),
               InstriqListItem(
