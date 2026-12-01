@@ -1607,5 +1607,12 @@
   "publicLibraryTermsTitle": "Antes de enviarlo",
   "publicLibraryTermsText": "Una vez revisado por el equipo, se publicará con tu nombre y lo podrá ver todo el mundo dentro de Instriq. Confirmas que:\n• no incluye datos de pacientes ni de ninguna persona identificable;\n• es tuyo o tienes derecho a compartirlo (textos y fotos);\n• es contenido profesional, sin publicidad ni nada ofensivo.\nEl equipo puede rechazarlo o retirarlo, y cualquier persona puede denunciarlo.",
   "publicLibraryTermsSubmit": "Enviar a revisión",
-  "privacyPolicyTitle": "Política de privacidad"
+  "privacyPolicyTitle": "Política de privacidad",
+  "reportUserAction": "Denunciar usuario",
+  "contributorSuspendAction": "Suspender colaborador/a",
+  "contributorReactivateAction": "Reactivar colaborador/a",
+  "contributorSuspendConfirm": "No podrá publicar nada nuevo y lo que ya ha publicado en la Biblioteca Pública dejará de verse. Se puede deshacer reactivándolo.",
+  "contributorReactivateConfirm": "Podrá volver a publicar y lo que había publicado se volverá a ver.",
+  "contributorSuspendedSnackbar": "Colaborador/a suspendido/a",
+  "contributorReactivatedSnackbar": "Colaborador/a reactivado/a"
 }

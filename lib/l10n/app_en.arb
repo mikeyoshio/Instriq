@@ -1607,5 +1607,12 @@
   "publicLibraryTermsTitle": "Before you send it",
   "publicLibraryTermsText": "Once the team has reviewed it, it will be published under your name and everyone in Instriq will be able to see it. You confirm that:\n• it contains no patient data or details of anyone who could be identified;\n• it is yours or you have the right to share it (text and photos);\n• it is professional content, with no advertising or anything offensive.\nThe team can reject or remove it, and anyone can report it.",
   "publicLibraryTermsSubmit": "Send for review",
-  "privacyPolicyTitle": "Privacy policy"
+  "privacyPolicyTitle": "Privacy policy",
+  "reportUserAction": "Report user",
+  "contributorSuspendAction": "Suspend contributor",
+  "contributorReactivateAction": "Reinstate contributor",
+  "contributorSuspendConfirm": "They won't be able to publish anything new, and what they've already published in the Public Library will be hidden. You can undo this by reinstating them.",
+  "contributorReactivateConfirm": "They'll be able to publish again and their published content will be visible again.",
+  "contributorSuspendedSnackbar": "Contributor suspended",
+  "contributorReactivatedSnackbar": "Contributor reinstated"
 }

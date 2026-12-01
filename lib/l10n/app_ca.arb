@@ -1616,5 +1616,12 @@
   "publicLibraryTermsTitle": "Abans d'enviar-ho",
   "publicLibraryTermsText": "Un cop revisat per l'equip, es publicarà amb el teu nom i el podrà veure tothom dins d'Instriq. Confirmes que:\n• no inclou dades de pacients ni de cap persona identificable;\n• és teu o tens dret a compartir-lo (textos i fotos);\n• és contingut professional, sense publicitat ni res ofensiu.\nL'equip el pot rebutjar o retirar, i qualsevol persona el pot denunciar.",
   "publicLibraryTermsSubmit": "Enviar a revisió",
-  "privacyPolicyTitle": "Política de privacitat"
+  "privacyPolicyTitle": "Política de privacitat",
+  "reportUserAction": "Denunciar usuari",
+  "contributorSuspendAction": "Suspendre col·laborador/a",
+  "contributorReactivateAction": "Reactivar col·laborador/a",
+  "contributorSuspendConfirm": "No podrà publicar res nou i el que ja ha publicat a la Biblioteca Pública deixarà de veure's. Es pot desfer reactivant-lo.",
+  "contributorReactivateConfirm": "Podrà tornar a publicar i el que havia publicat es tornarà a veure.",
+  "contributorSuspendedSnackbar": "Col·laborador/a suspès/esa",
+  "contributorReactivatedSnackbar": "Col·laborador/a reactivat/da"
 }

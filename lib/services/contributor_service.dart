@@ -91,16 +91,25 @@ class ContributorService {
     });
   }
 
+  /// Suspendre ('suspended') o reactivar ('active') -- només Consell
+  /// Editorial (schema_v76). Suspès: no pot publicar i el que ja havia
+  /// publicat deixa de veure's; reactivar ho torna a mostrar.
+  Future<void> setContributorStatus(String userId, ContributorProfileStatus status) async {
+    await _client.rpc('set_contributor_status', params: {
+      'p_user_id': userId,
+      'p_status': status == ContributorProfileStatus.suspended ? 'suspended' : 'active',
+    });
+  }
+
   /// Perfil públic d'un altre col·laborador (docs/EPIC_COMMUNITY_GOVERNANCE.md
   /// §8) -- `null` si no existeix o no és públic (RLS `is_public = true`,
   /// `contributor_profiles_select`), en comptes de llançar.
   Future<ContributorProfile?> fetchPublicProfile(String userId) async {
-    final row = await _client
-        .from('contributor_profiles')
-        .select()
-        .eq('user_id', userId)
-        .eq('is_public', true)
-        .maybeSingle();
+    // El Consell Editorial també veu els perfils no públics (RLS), per poder
+    // suspendre algú encara que no hagi fet públic el perfil.
+    var query = _client.from('contributor_profiles').select().eq('user_id', userId);
+    if (!isEditorialBoard) query = query.eq('is_public', true);
+    final row = await query.maybeSingle();
     return row == null ? null : ContributorProfile.fromRow(row);
   }
 

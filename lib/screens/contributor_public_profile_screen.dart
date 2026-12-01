@@ -5,6 +5,7 @@ import '../design_system/tokens.dart';
 import '../l10n/app_localizations.dart';
 import '../models/contributor_profile.dart';
 import '../services/contributor_service.dart';
+import '../widgets/report_content_error_button.dart';
 
 class _PublicProfileData {
   final ContributorProfile profile;
@@ -108,10 +109,77 @@ class ContributorPublicProfileScreen extends StatelessWidget {
                 ],
                 const SizedBox(height: InstriqSpacing.lg),
                 Text(l10n.contributorPublishedContributionsLabel(data.publishedContributionCount)),
+                const SizedBox(height: InstriqSpacing.lg),
+                ReportContentErrorButton(
+                  refType: 'user',
+                  refId: userId,
+                  userContent: true,
+                  label: l10n.reportUserAction,
+                  descriptionPrefix: '[user] ${profile.publicDisplayName ?? ''}',
+                ),
+                if (ContributorService.instance.isEditorialBoard) ...[
+                  const SizedBox(height: InstriqSpacing.md),
+                  _SuspendButton(userId: userId, suspended: profile.status == ContributorProfileStatus.suspended),
+                ],
               ],
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+/// Consell Editorial: suspendre o reactivar aquest col·laborador
+/// (schema_v76). Confirmació abans, i en acabar es tanca el perfil.
+class _SuspendButton extends StatelessWidget {
+  final String userId;
+  final bool suspended;
+
+  const _SuspendButton({required this.userId, required this.suspended});
+
+  Future<void> _toggle(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(suspended ? l10n.contributorReactivateAction : l10n.contributorSuspendAction),
+        content: Text(suspended ? l10n.contributorReactivateConfirm : l10n.contributorSuspendConfirm),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(suspended ? l10n.contributorReactivateAction : l10n.contributorSuspendAction),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    try {
+      await ContributorService.instance.setContributorStatus(
+        userId,
+        suspended ? ContributorProfileStatus.active : ContributorProfileStatus.suspended,
+      );
+      messenger.showSnackBar(SnackBar(
+        content: Text(suspended ? l10n.contributorReactivatedSnackbar : l10n.contributorSuspendedSnackbar),
+      ));
+      navigator.pop();
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.saveError(e.toString()))));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: OutlinedButton.icon(
+        onPressed: () => _toggle(context),
+        icon: Icon(suspended ? Icons.lock_open_outlined : Icons.block_outlined),
+        label: Text(suspended ? l10n.contributorReactivateAction : l10n.contributorSuspendAction),
       ),
     );
   }
