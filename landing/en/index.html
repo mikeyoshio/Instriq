@@ -75,7 +75,7 @@
     {
       "@type": "Question",
       "name": "En quines plataformes funciona Instriq?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Al navegador de qualsevol mòbil, tauleta o ordinador (app.instriq.org) i a Windows des de la Microsoft Store. Les apps d'Android i iOS encara no estan disponibles." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Al navegador de qualsevol mòbil, tauleta o ordinador (app.instriq.org) i a Windows des de la Microsoft Store. Android és en beta tancada a Google Play (s'hi entra escrivint a hola@instriq.org: instriq.org/beta). L'app d'iOS encara no està disponible." }
     },
     {
       "@type": "Question",
@@ -504,8 +504,14 @@
             <span class="ms-store-badge-title">Microsoft Store</span>
           </span>
         </a>
+        <a href="/beta" class="ms-store-badge" id="androidBadge" hidden>
+          <span class="ms-store-badge-text">
+            <span class="ms-store-badge-eyebrow" data-i18n="hero.androidEyebrow">Closed beta</span>
+            <span class="ms-store-badge-title" data-i18n="hero.androidTitle">Android · join</span>
+          </span>
+        </a>
       </div>
-      <p class="hero-trust"><span data-i18n="hero.trustLine">Works offline · No fees or licences · Open source</span> <a href="/novedades" class="version-badge">v1.4.0</a></p>
+      <p class="hero-trust"><span data-i18n="hero.trustLine">Works offline · No fees or licences · Open source</span> <a href="/novedades" class="version-badge">v1.4.1</a></p>
     </div>
     <div class="hero-visual iq-lamp-wrap">
       <style>
@@ -883,7 +889,7 @@ syncTheme(); darkMq.addEventListener("change", syncTheme);
       <a href="https://app.instriq.org?utm_source=landing&utm_medium=cta&utm_campaign=close" class="btn btn-primary" data-i18n="hero.cta1">Open the app →</a>
       <a data-vdm="" href="/vademecum/en/" class="btn btn-ghost" data-i18n="consultar.cta">Explore the Vademecum →</a>
     </div>
-    <p class="start-note" data-i18n="start.note">We are not on the App Store or Google Play yet: on iPhone and Android, use the browser. The Android beta is coming soon.</p>
+    <p class="start-note" data-i18n="start.note">On iPhone, use the browser. The Android app is in closed beta on Google Play: <a href="/beta?lang=en">join with an email</a>.</p>
   </div>
 </section>
 
@@ -896,6 +902,7 @@ syncTheme(); darkMq.addEventListener("change", syncTheme);
         <h4>Instriq</h4>
         <a href="https://app.instriq.org?utm_source=landing&utm_medium=cta&utm_campaign=footer" data-i18n="footer.app">Open the app</a>
         <a href="https://apps.microsoft.com/store/detail/9N1SJ4N98FG3?cid=DevShareMCLPCS" data-i18n="footer.store">Microsoft Store</a>
+        <a href="/beta" data-i18n="footer.beta">Android beta</a>
         <a href="/edu" data-i18n="footer.edu">For education</a>
         <a href="/collegium" data-i18n="footer.orgs">Collegium · For organizations</a>
         <a href="/ayuda" data-i18n="footer.help">Help center</a>
@@ -1040,7 +1047,7 @@ syncTheme(); darkMq.addEventListener("change", syncTheme);
       "hero.h1": "El conocimiento de quirófano,<br>abierto y compartido.",
       "hero.lede": "Instriq reúne instrumental, protocolos y la experiencia real del bloque quirúrgico en un solo lugar — para que aprender a moverse en quirófano no dependa de una carpeta de papel desactualizada.",
       "hero.scope": "Conocimiento de equipo — instrumental, técnicas y protocolos. <strong>No almacena datos de pacientes ni sustituye la historia clínica.</strong>",
-      "hero.cta1": "Abrir la app →", "hero.cta4": "Descárgala en Microsoft Store", "hero.storeEyebrow": "Descárgala en", "hero.cta3": "Explora el Vademécum", "hero.cta2": "Ver el código en GitHub",
+      "hero.cta1": "Abrir la app →", "hero.cta4": "Descárgala en Microsoft Store", "hero.androidEyebrow": "Beta cerrada", "hero.androidTitle": "Android · apúntate", "hero.storeEyebrow": "Descárgala en", "hero.cta3": "Explora el Vademécum", "hero.cta2": "Ver el código en GitHub",
       "hero.trust1": "Sin datos de pacientes", "hero.trust2": "Auditoría y roles", "hero.trust3": "Sin conexión", "hero.trust4": "Código abierto · AGPL-3.0",
       "hero.pathEduK": "Formación", "hero.pathEduT": "Estudiante, residente o docente", "hero.pathOrgT": "Hospital, bloque quirúrgico o equipo",
       "hero.access": "Funciona en el navegador del móvil, la tablet o el ordenador: sin instalar nada y sin crear cuenta. <a href=\"#comencar\">Cómo empezar →</a>",
@@ -1052,7 +1059,7 @@ syncTheme(); darkMq.addEventListener("change", syncTheme);
       "start.s2p": "El catálogo de instrumental, los fármacos, la ruta de aprendizaje y la Biblioteca Pública están abiertos a todos, sin registrarte.",
       "start.s3t": "Conecta a tu equipo",
       "start.s3p": "Para ver y documentar el contenido de tu hospital o equipo, crea una cuenta y únete al grupo con el código que te den, o crea uno nuevo desde la pestaña «Mi equipo».",
-      "start.note": "Todavía no estamos en App Store ni en Google Play: en iPhone y Android, usa el navegador. La beta de Android llegará pronto.",
+      "start.note": "En iPhone, usa el navegador. La app de Android está en beta cerrada en Google Play: <a href=\"/beta?lang=es\">apúntate con un correo</a>.",
       "hero.note": "Sin licencias. Sin cuota de SaaS. Sin sorpresas en la factura — abierto, siempre.",
       "hero.stat1": "Instrumental", "hero.stat2": "Especialidades", "hero.stat3": "Equipamiento", "hero.stat4": "Equipos activos", "hero.stat5": "Fármacos",
       "deck.c1tag": "Protocolo · Cirugía general", "deck.c1title": "Colecistectomía laparoscópica", "deck.c1sub": "v3 · publicado hace 4 días",
@@ -1159,7 +1166,7 @@ syncTheme(); darkMq.addEventListener("change", syncTheme);
       "donaciones.eyebrow": "Donaciones",
       "donaciones.p1": "Ya puedes colaborar con una suscripción mensual y recompensas en <a href=\"https://patreon.com/Instriq?utm_source=landing&utm_medium=donate&utm_campaign=donacions\">Patreon</a> (sección Colabora, más arriba) para ayudar a cubrir infraestructura y el tiempo dedicado al proyecto.",
       "donaciones.proxTag": "Transparencia", "donaciones.prox": "Publicamos cada coste y cada ingreso: qué pagamos, qué recibimos y cuánto costaría Instriq si crece. <a href=\"/transparencia\">Ver la página de transparencia →</a>",
-      "footer.app": "Abrir la app", "footer.store": "Microsoft Store", "footer.edu": "Para formación", "footer.l9": "Costes e ingresos", "footer.orgs": "Collegium · Para organizaciones", "footer.help": "Centro de ayuda", "footer.status": "Estado del servicio", "footer.h1": "Proyecto", "footer.l1": "Misión y visión", "footer.l2": "Cómo colaborar", "footer.l3": "Licencias", "footer.l8": "Artífices", "footer.l7": "Novedades", "footer.l6": "Sugerencias",
+      "footer.app": "Abrir la app", "footer.store": "Microsoft Store", "footer.beta": "Beta de Android", "footer.edu": "Para formación", "footer.l9": "Costes e ingresos", "footer.orgs": "Collegium · Para organizaciones", "footer.help": "Centro de ayuda", "footer.status": "Estado del servicio", "footer.h1": "Proyecto", "footer.l1": "Misión y visión", "footer.l2": "Cómo colaborar", "footer.l3": "Licencias", "footer.l8": "Artífices", "footer.l7": "Novedades", "footer.l6": "Sugerencias",
       "footer.h2": "Legal", "footer.l4": "Política de privacidad", "footer.l5": "Licencia (AGPL-3.0)",
       "footer.h3": "Contacto",
       "footer.fine": "Instriq® — proyecto open source por y para el bloque quirúrgico. Código bajo AGPL-3.0 y documentación bajo CC BY-SA 4.0; el nombre y la marca Instriq quedan reservados."
@@ -1198,7 +1205,7 @@ syncTheme(); darkMq.addEventListener("change", syncTheme);
       "hero.h1": "Operating room knowledge,<br>open and shared.",
       "hero.lede": "Instriq brings together instruments, protocols and the real experience of the surgical team in one place — so learning your way around the OR doesn't depend on an outdated paper binder.",
       "hero.scope": "Team knowledge — instruments, techniques and protocols. <strong>Stores no patient data and does not replace the clinical record.</strong>",
-      "hero.cta1": "Open the app →", "hero.cta4": "Get it on Microsoft Store", "hero.storeEyebrow": "Get it on", "hero.cta3": "Explore the Vademecum", "hero.cta2": "View the code on GitHub",
+      "hero.cta1": "Open the app →", "hero.cta4": "Get it on Microsoft Store", "hero.androidEyebrow": "Closed beta", "hero.androidTitle": "Android · join", "hero.storeEyebrow": "Get it on", "hero.cta3": "Explore the Vademecum", "hero.cta2": "View the code on GitHub",
       "hero.trust1": "No patient data", "hero.trust2": "Audit trail & roles", "hero.trust3": "Offline", "hero.trust4": "Open source · AGPL-3.0",
       "hero.pathEduK": "Education", "hero.pathEduT": "Student, resident or teacher", "hero.pathOrgT": "Hospital, surgical block or team",
       "hero.access": "Works in the browser on your phone, tablet or computer: nothing to install, no account needed. <a href=\"#comencar\">How to start →</a>",
@@ -1210,7 +1217,7 @@ syncTheme(); darkMq.addEventListener("change", syncTheme);
       "start.s2p": "The instrument catalog, drugs, the learning path and the Public Library are open to everyone, no sign-up needed.",
       "start.s3t": "Connect your team",
       "start.s3p": "To see and document your hospital or team’s content, create an account and join your group with the code you were given, or create a new one from the “My team” tab.",
-      "start.note": "We are not on the App Store or Google Play yet: on iPhone and Android, use the browser. The Android beta is coming soon.",
+      "start.note": "On iPhone, use the browser. The Android app is in closed beta on Google Play: <a href=\"/beta?lang=en\">join with an email</a>.",
       "hero.note": "No licenses. No SaaS fee. No surprises on the bill — open, always.",
       "hero.stat1": "Instruments", "hero.stat2": "Specialties", "hero.stat3": "Equipment", "hero.stat4": "Active teams", "hero.stat5": "Medications",
       "deck.c1tag": "Protocol · General surgery", "deck.c1title": "Laparoscopic cholecystectomy", "deck.c1sub": "v3 · published 4 days ago",
@@ -1317,7 +1324,7 @@ syncTheme(); darkMq.addEventListener("change", syncTheme);
       "donaciones.eyebrow": "Donations",
       "donaciones.p1": "You can already contribute with a monthly membership and rewards on <a href=\"https://patreon.com/Instriq?utm_source=landing&utm_medium=donate&utm_campaign=donacions\">Patreon</a> (Collaborate section, above) to help cover infrastructure and the time put into the project.",
       "donaciones.proxTag": "Transparency", "donaciones.prox": "We publish every cost and every bit of income: what we pay, what we receive and what Instriq would cost as it grows. <a href=\"/transparencia\">See the transparency page →</a>",
-      "footer.app": "Open the app", "footer.store": "Microsoft Store", "footer.edu": "For education", "footer.l9": "Costs and income", "footer.orgs": "Collegium · For organizations", "footer.help": "Help center", "footer.status": "Service status", "footer.h1": "Project", "footer.l1": "Mission and vision", "footer.l2": "How to contribute", "footer.l3": "Licenses", "footer.l8": "Makers", "footer.l7": "Updates", "footer.l6": "Suggestions",
+      "footer.app": "Open the app", "footer.store": "Microsoft Store", "footer.beta": "Android beta", "footer.edu": "For education", "footer.l9": "Costs and income", "footer.orgs": "Collegium · For organizations", "footer.help": "Help center", "footer.status": "Service status", "footer.h1": "Project", "footer.l1": "Mission and vision", "footer.l2": "How to contribute", "footer.l3": "Licenses", "footer.l8": "Makers", "footer.l7": "Updates", "footer.l6": "Suggestions",
       "footer.h2": "Legal", "footer.l4": "Privacy policy", "footer.l5": "License (AGPL-3.0)",
       "footer.h3": "Contact",
       "footer.fine": "Instriq® — an open source project by and for the surgical team. Code under AGPL-3.0 and documentation under CC BY-SA 4.0; the Instriq name and trademark are reserved."
@@ -1384,6 +1391,8 @@ syncTheme(); darkMq.addEventListener("change", syncTheme);
   // El distintiu de Microsoft Store només té sentit a Windows d'escriptori.
   var storeBadge = document.getElementById('storeBadge');
   if (storeBadge && !/Windows NT/i.test(navigator.userAgent)) storeBadge.hidden = true;
+  var androidBadge = document.getElementById('androidBadge');
+  if (androidBadge && /Android/i.test(navigator.userAgent)) androidBadge.hidden = false;
 
   // Buscador del Vademècum: carrega l'índex de l'idioma actual en el primer
   // focus i suggereix fins a 6 fitxes (nom o àlies, sense accents).

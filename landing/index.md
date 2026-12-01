@@ -23,6 +23,7 @@ Un **grup** (hospital, bloc quirúrgic o equip) conté un o diversos **espais de
 
 - App web: https://app.instriq.org
 - Windows (Microsoft Store): https://apps.microsoft.com/store/detail/9N1SJ4N98FG3
+- Android (beta tancada a Google Play, s'hi entra per correu): https://instriq.org/beta
 - Vademècum: https://instriq.org/vademecum/ca/ · https://instriq.org/vademecum/es/ · https://instriq.org/vademecum/en/
 - Com estudiar instrumental: https://instriq.org/aprendre-instrumental
 - Novetats: https://instriq.org/novedades

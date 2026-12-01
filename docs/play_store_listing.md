@@ -1,4 +1,4 @@
-# Fitxa de Google Play — Instriq 1.4.0
+# Fitxa de Google Play — Instriq 1.4.1
 
 Paquet: `org.app.Instriq` · AAB: `build/app/outputs/bundle/release/app-release.aab`
 Categoria: Educació (o Medicina) · Contingut: tots els públics · Sense anuncis · Gratuïta.
@@ -8,7 +8,7 @@ Captures: es poden fer servir les de `store_screenshots/{ca,es,en}` (escriptori)
 
 ## Español (es-ES)
 
-**Nombre:** Instriq: instrumental de quirófano
+**Nombre (máx. 30):** Instriq: instrumental cirugía
 
 **Descripción breve (80):** Aprende y consulta instrumental quirúrgico. Gratis, sin anuncios y sin cuenta.
 
@@ -44,7 +44,7 @@ En castellano, catalán e inglés. Proyecto de código abierto. Instriq es una h
 
 ## Català (ca-ES)
 
-**Nom:** Instriq: instrumental de quiròfan
+**Nom (màx. 30):** Instriq: instrumental cirurgia
 
 **Descripció breu (80):** Aprèn i consulta instrumental quirúrgic. Gratis, sense anuncis i sense compte.
 
@@ -80,7 +80,7 @@ En català, castellà i anglès. Projecte de codi obert. Instriq és una eina ed
 
 ## English (en-US)
 
-**Name:** Instriq: surgical instruments
+**Name (max 30):** Instriq: surgical instruments
 
 **Short description (80):** Learn and look up surgical instruments. Free, no ads, no account.
 
