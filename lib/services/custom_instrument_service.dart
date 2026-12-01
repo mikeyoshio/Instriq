@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/custom_instrument.dart';
 import '../models/group_document_version.dart';
 import 'auth_service.dart';
+import '../utils/strip_exif.dart';
 
 /// CRUD y workflow (borrador -> en revisión -> publicada -> archivada) del
 /// instrumental personalizado de un equipo. Calcado de [TrayService] (ver
@@ -232,7 +233,7 @@ class CustomInstrumentService {
     final ext = _extensionOf(file.name);
     final fileName = '${DateTime.now().microsecondsSinceEpoch}.$ext';
     final path = '$organizationId/$workspaceId/$instrumentId/$fileName';
-    final bytes = await file.readAsBytes();
+    final bytes = stripExif(await file.readAsBytes());
     await _client.storage.from(_bucket).uploadBinary(path, bytes, fileOptions: const FileOptions(upsert: true));
     return path;
   }

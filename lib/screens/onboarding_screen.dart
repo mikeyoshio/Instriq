@@ -186,7 +186,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                       ],
                     ),
-                    const SizedBox(height: InstriqSpacing.lg),
+                    const SizedBox(height: InstriqSpacing.md),
+                    Text(
+                      l10n.appDisclaimer,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: InstriqSpacing.md),
                     SizedBox(
                       width: double.infinity,
                       child: FilledButton(

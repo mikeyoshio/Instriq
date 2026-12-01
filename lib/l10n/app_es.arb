@@ -1614,5 +1614,6 @@
   "contributorSuspendConfirm": "No podrá publicar nada nuevo y lo que ya ha publicado en la Biblioteca Pública dejará de verse. Se puede deshacer reactivándolo.",
   "contributorReactivateConfirm": "Podrá volver a publicar y lo que había publicado se volverá a ver.",
   "contributorSuspendedSnackbar": "Colaborador/a suspendido/a",
-  "contributorReactivatedSnackbar": "Colaborador/a reactivado/a"
+  "contributorReactivatedSnackbar": "Colaborador/a reactivado/a",
+  "appDisclaimer": "Herramienta educativa y de consulta para profesionales sanitarios y estudiantes mayores de edad. No es un producto sanitario, no da dosis de fármacos y no sustituye el protocolo de tu centro ni el criterio clínico."
 }

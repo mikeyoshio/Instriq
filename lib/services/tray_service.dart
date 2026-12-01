@@ -8,6 +8,7 @@ import 'connectivity_service.dart';
 import 'offline_cache_service.dart';
 import 'profile_service.dart';
 import 'sync_queue_service.dart';
+import '../utils/strip_exif.dart';
 
 /// CRUD y workflow (borrador -> en revisión -> publicada -> archivada) de
 /// bandejas de instrumental. Calcado de [GroupDocumentService], vía
@@ -331,7 +332,7 @@ class TrayService {
     final ext = _extensionOf(file.name);
     final fileName = '${DateTime.now().microsecondsSinceEpoch}.$ext';
     final path = '$organizationId/$workspaceId/$trayId/$fileName';
-    final bytes = await file.readAsBytes();
+    final bytes = stripExif(await file.readAsBytes());
     await _client.storage.from(_bucket).uploadBinary(path, bytes, fileOptions: const FileOptions(upsert: true));
     return path;
   }

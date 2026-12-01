@@ -470,6 +470,13 @@ class _ProfileHubScreenState extends State<ProfileHubScreen> {
                   mode: LaunchMode.externalApplication,
                 ),
               ),
+              const SizedBox(height: InstriqSpacing.sm),
+              Text(
+                l10n.appDisclaimer,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
               const SizedBox(height: InstriqSpacing.xl),
               InstriqSectionHeader(l10n.socialMediaSectionHeader),
               const SizedBox(height: InstriqSpacing.md),

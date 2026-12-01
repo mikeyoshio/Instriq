@@ -1614,5 +1614,6 @@
   "contributorSuspendConfirm": "They won't be able to publish anything new, and what they've already published in the Public Library will be hidden. You can undo this by reinstating them.",
   "contributorReactivateConfirm": "They'll be able to publish again and their published content will be visible again.",
   "contributorSuspendedSnackbar": "Contributor suspended",
-  "contributorReactivatedSnackbar": "Contributor reinstated"
+  "contributorReactivatedSnackbar": "Contributor reinstated",
+  "appDisclaimer": "An educational and reference tool for adult healthcare professionals and students. It is not a medical device, never gives drug doses and does not replace your hospital's protocols or clinical judgement."
 }

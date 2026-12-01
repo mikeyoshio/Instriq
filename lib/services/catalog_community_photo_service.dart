@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/catalog_community_photo.dart';
+import '../utils/strip_exif.dart';
 
 /// Fotos aportadas por la comunidad para instrumentos del catálogo global sin
 /// foto verificada. Ver supabase/schema_v16_community_photos.sql +
@@ -106,7 +107,7 @@ class CatalogCommunityPhotoService {
     }
     final ext = _extensionOf(file.path);
     final path = '$refType/$refId/${DateTime.now().microsecondsSinceEpoch}.$ext';
-    await _client.storage.from(_bucket).upload(path, file);
+    await _client.storage.from(_bucket).uploadBinary(path, stripExif(await file.readAsBytes()));
     final row = await _client
         .from('catalog_community_photos')
         .insert({

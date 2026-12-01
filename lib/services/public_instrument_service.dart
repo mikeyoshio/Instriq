@@ -5,6 +5,7 @@ import '../models/public_instrument.dart';
 import 'connectivity_service.dart';
 import 'offline_cache_service.dart';
 import 'public_versioned_content_service.dart';
+import '../utils/strip_exif.dart';
 
 class PublicInstrumentService extends PublicVersionedContentService<PublicInstrumentVersion> {
   PublicInstrumentService._();
@@ -131,7 +132,7 @@ class PublicInstrumentService extends PublicVersionedContentService<PublicInstru
     final ext = _extensionOf(file.name);
     final fileName = '${DateTime.now().microsecondsSinceEpoch}.$ext';
     final path = '$userId/$fileName';
-    final bytes = await file.readAsBytes();
+    final bytes = stripExif(await file.readAsBytes());
     await client.storage.from(_bucket).uploadBinary(path, bytes, fileOptions: const FileOptions(upsert: true));
     return path;
   }

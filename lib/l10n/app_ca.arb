@@ -1623,5 +1623,6 @@
   "contributorSuspendConfirm": "No podrà publicar res nou i el que ja ha publicat a la Biblioteca Pública deixarà de veure's. Es pot desfer reactivant-lo.",
   "contributorReactivateConfirm": "Podrà tornar a publicar i el que havia publicat es tornarà a veure.",
   "contributorSuspendedSnackbar": "Col·laborador/a suspès/esa",
-  "contributorReactivatedSnackbar": "Col·laborador/a reactivat/da"
+  "contributorReactivatedSnackbar": "Col·laborador/a reactivat/da",
+  "appDisclaimer": "Eina educativa i de consulta per a professionals sanitaris i estudiants majors d'edat. No és un producte sanitari, no dona dosis de fàrmacs i no substitueix el protocol del teu centre ni el criteri clínic."
 }
