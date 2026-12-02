@@ -105,3 +105,58 @@ class ReadingStatusRow {
         state: _stateFrom(r['state'] as String?),
       );
 }
+
+/// Un contingut que es pot llegir: tècnica/protocol, safata o targeta.
+class ReadingRef {
+  final String refType;
+  final String refId;
+  final String title;
+
+  const ReadingRef({required this.refType, required this.refId, this.title = ''});
+
+  String get key => '$refType:$refId';
+}
+
+class OnboardingPlan {
+  final String id;
+  final String name;
+  final List<ReadingRef> items;
+
+  const OnboardingPlan({required this.id, required this.name, required this.items});
+
+  factory OnboardingPlan.fromRow(Map<String, dynamic> r) {
+    final raw = ((r['onboarding_plan_items'] as List?) ?? const [])
+        .map((e) => (e as Map).cast<String, dynamic>())
+        .toList()
+      ..sort((a, b) => ((a['position'] as int?) ?? 0).compareTo((b['position'] as int?) ?? 0));
+    return OnboardingPlan(
+      id: r['id'] as String,
+      name: (r['name'] as String?) ?? '',
+      items: [for (final i in raw) ReadingRef(refType: i['ref_type'] as String, refId: i['ref_id'] as String)],
+    );
+  }
+}
+
+class OnboardingProgressRow {
+  final String userId;
+  final String displayName;
+  final DateTime? dueDate;
+  final int done;
+  final int total;
+
+  const OnboardingProgressRow({
+    required this.userId,
+    required this.displayName,
+    this.dueDate,
+    required this.done,
+    required this.total,
+  });
+
+  factory OnboardingProgressRow.fromRow(Map<String, dynamic> r) => OnboardingProgressRow(
+        userId: r['user_id'] as String,
+        displayName: (r['display_name'] as String?) ?? '',
+        dueDate: _date(r['due_date']),
+        done: (r['done'] as int?) ?? 0,
+        total: (r['total'] as int?) ?? 0,
+      );
+}

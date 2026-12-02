@@ -50,6 +50,66 @@ class ReadingService {
         params: {'p_ref_type': refType, 'p_version_id': versionId, 'p_minor': minor},
       );
 
+  // ---------------------------------------------------------------- acollida
+
+  /// Tot el contingut publicat que pot veure qui supervisa (RLS), per triar
+  /// què entra en un pla d'acollida.
+  Future<List<ReadingRef>> fetchPickableContent() async {
+    final results = await Future.wait([
+      _client.from('group_documents').select('id, published_version:published_version_id(title)').not('published_version_id', 'is', null),
+      _client.from('trays').select('id, published_version:published_version_id(name)').not('published_version_id', 'is', null),
+      _client
+          .from('preference_cards')
+          .select('id, published_version:published_version_id(procedure_name)')
+          .not('published_version_id', 'is', null),
+    ]);
+    List<ReadingRef> map(Object rows, String refType, String titleKey) => (rows as List)
+        .map((r) {
+          final row = (r as Map).cast<String, dynamic>();
+          final v = (row['published_version'] as Map?)?.cast<String, dynamic>();
+          return ReadingRef(refType: refType, refId: row['id'] as String, title: (v?[titleKey] as String?) ?? '');
+        })
+        .toList()
+      ..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+    return [
+      ...map(results[0], 'group_document', 'title'),
+      ...map(results[1], 'tray', 'name'),
+      ...map(results[2], 'preference_card', 'procedure_name'),
+    ];
+  }
+
+  Future<List<OnboardingPlan>> fetchPlans() async {
+    final rows = await _client
+        .from('onboarding_plans')
+        .select('id, name, onboarding_plan_items(ref_type, ref_id, position)')
+        .order('created_at');
+    return (rows as List).map((r) => OnboardingPlan.fromRow((r as Map).cast<String, dynamic>())).toList();
+  }
+
+  Future<String> savePlan({String? id, required String name, required List<ReadingRef> items}) async {
+    final result = await _client.rpc('save_onboarding_plan', params: {
+      'p_plan_id': id,
+      'p_name': name,
+      'p_items': [for (final i in items) {'ref_type': i.refType, 'ref_id': i.refId}],
+    });
+    return result as String;
+  }
+
+  Future<void> deletePlan(String id) => _client.rpc('delete_onboarding_plan', params: {'p_plan_id': id});
+
+  Future<void> assignPlan(String planId, String userId, DateTime? dueDate) => _client.rpc(
+        'assign_onboarding_plan',
+        params: {'p_plan_id': planId, 'p_user_id': userId, 'p_due_date': dueDate == null ? null : _day(dueDate)},
+      );
+
+  Future<void> unassignPlan(String planId, String userId) =>
+      _client.rpc('unassign_onboarding_plan', params: {'p_plan_id': planId, 'p_user_id': userId});
+
+  Future<List<OnboardingProgressRow>> fetchPlanProgress(String planId) async {
+    final rows = await _client.rpc('onboarding_progress', params: {'p_plan_id': planId});
+    return (rows as List).map((r) => OnboardingProgressRow.fromRow((r as Map).cast<String, dynamic>())).toList();
+  }
+
   static String _day(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 }

@@ -21,6 +21,7 @@ import 'surgical_agenda_screen.dart';
 import 'team_progress_screen.dart';
 import 'trays_screen.dart';
 import 'workspace_list_screen.dart';
+import 'onboarding_plans_screen.dart';
 
 /// Pestanya "El meu equip" (2.0, abans "Biblioteca"): a dalt, la Biblioteca
 /// Pública (contingut de la comunitat que qualsevol equip pot adoptar, i
@@ -139,6 +140,9 @@ class _TeamScreenState extends State<TeamScreen> {
                   if (profile.isAdmin || profile.canApproveAnyWorkspace)
                     item(Icons.groups_outlined, l10n.homeTeamProgressTitle, null,
                         () => _push(const TeamProgressScreen())),
+                  if (profile.isAdmin || profile.canApproveAnyWorkspace)
+                    item(Icons.route_outlined, l10n.onboardingPlansTitle, l10n.onboardingPlansSubtitle,
+                        () => _push(const OnboardingPlansScreen())),
                 ] else
                   item(Icons.groups_outlined, l10n.connectGroupTitle, l10n.connectGroupSubtitle,
                       () => _push(const HospitalConnectFlow())),
