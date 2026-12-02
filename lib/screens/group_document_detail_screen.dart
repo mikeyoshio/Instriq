@@ -560,7 +560,7 @@ class _GroupDocumentDetailScreenState extends State<GroupDocumentDetailScreen> {
             )
           else ...[
             InstriqStaleContentBanner(approvedAt: published.approvedAt),
-            ReadingPanel(refType: _refType, refId: _document.id),
+            ReadingPanel(refType: _refType, refId: _document.id, canSupervise: canApprove, title: published.title),
             if (_specialty != null || published.specialty != null) ...[
               _specialty != null
                   ? InputChip(

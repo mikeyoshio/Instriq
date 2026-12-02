@@ -102,7 +102,12 @@ const FOLLOW_TABLE_BY_ACTION: Record<string, { table: string; parentColumn: stri
   },
 };
 
+// "Llegit i entès" (schema_v77): avisa les persones a qui s'assigna una
+// lectura (directament o pels seus equips) o un pla d'acollida.
+const READING_ACTIONS = new Set(["reading_assigned", "onboarding_plan_assigned"]);
+
 const RELEVANT_ACTIONS = new Set([
+  ...READING_ACTIONS,
   ...SUBMITTED_ACTIONS,
   ...APPROVED_ACTIONS,
   ...REJECTED_ACTIONS,
@@ -216,6 +221,25 @@ async function resolveNotificationPlan(
 ): Promise<NotificationPlan | null> {
   const metadataTitle =
     typeof record.metadata?.title === "string" ? (record.metadata!.title as string) : undefined;
+
+  if (READING_ACTIONS.has(record.action)) {
+    const ids = (key: string): string[] =>
+      Array.isArray(record.metadata?.[key]) ? (record.metadata![key] as unknown[]).map(String) : [];
+    const recipientIds = new Set<string>(ids("user_ids"));
+    const teamIds = ids("team_ids");
+    if (teamIds.length > 0) {
+      const { data: members } = await admin.from("team_members").select("user_id").in("team_id", teamIds);
+      for (const row of members ?? []) recipientIds.add(row.user_id as string);
+    }
+    if (record.actor_id) recipientIds.delete(record.actor_id);
+    const isPlan = record.action === "onboarding_plan_assigned";
+    const name = typeof record.metadata?.name === "string" ? (record.metadata!.name as string) : undefined;
+    return {
+      title: isPlan ? "Tienes un plan de acogida" : "Tienes algo nuevo que leer",
+      body: (isPlan ? name : metadataTitle) ?? "Lo encontrarás en Hoy, en Pendiente de leer.",
+      recipientUserIds: Array.from(recipientIds),
+    };
+  }
 
   if (SUBMITTED_ACTIONS.has(record.action)) {
     if (!record.workspace_id) return null;

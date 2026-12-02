@@ -7,6 +7,7 @@ import '../models/custom_instrument.dart';
 import '../models/group_document_version.dart';
 import '../models/preference_card.dart';
 import '../models/tray.dart';
+import '../models/reading.dart';
 
 /// Genera el PDF del checklist de una bandeja publicada y lo manda al
 /// diálogo nativo de imprimir/guardar de la plataforma (incluido el diálogo
@@ -224,4 +225,61 @@ String _formatDate(DateTime date) {
   final day = date.day.toString().padLeft(2, '0');
   final month = date.month.toString().padLeft(2, '0');
   return '$day/$month/${date.year}';
+}
+
+/// Informe "Llegit i entès" d'un contingut (schema_v77): evidència de
+/// formació per a auditories (ISO 9001 §7.2, acreditació, JCI).
+Future<void> exportReadingReportPdf({
+  required String title,
+  required int versionNumber,
+  required List<ReadingStatusRow> rows,
+  required AppLocalizations l10n,
+}) {
+  String state(ReadingStatusRow r) => switch (r.state) {
+        ReadingState.ok => l10n.readingStateOkShort,
+        ReadingState.outdated => l10n.readingStateOutdated(r.confirmedVersion ?? 0),
+        ReadingState.pending => l10n.readingStatePending,
+      };
+  final done = rows.where((r) => r.state == ReadingState.ok).length;
+  return _layoutAndPrint(
+    title: title,
+    specialtyLabel: l10n.readingReportSubtitle,
+    versionNumber: versionNumber,
+    l10n: l10n,
+    observations: null,
+    body: pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Text(l10n.readingStatusSummary(done, rows.length), style: const pw.TextStyle(fontSize: 11)),
+        pw.SizedBox(height: 10),
+        pw.Table(
+          border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
+          columnWidths: const {
+            0: pw.FlexColumnWidth(3),
+            1: pw.FlexColumnWidth(2),
+            2: pw.FlexColumnWidth(3),
+            3: pw.FlexColumnWidth(2),
+          },
+          children: [
+            pw.TableRow(
+              decoration: const pw.BoxDecoration(color: PdfColors.grey200),
+              children: [
+                _cell(l10n.readingReportPerson, bold: true),
+                _cell(l10n.readingReportVia, bold: true),
+                _cell(l10n.readingReportState, bold: true),
+                _cell(l10n.readingReportDate, bold: true),
+              ],
+            ),
+            for (final r in rows)
+              pw.TableRow(children: [
+                _cell(r.displayName.isEmpty ? '—' : r.displayName),
+                _cell(r.via ?? '—'),
+                _cell(state(r)),
+                _cell(r.confirmedAt == null ? '—' : _formatDate(r.confirmedAt!)),
+              ]),
+          ],
+        ),
+      ],
+    ),
+  );
 }

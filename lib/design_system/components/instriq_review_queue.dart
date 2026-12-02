@@ -120,6 +120,9 @@ class _InstriqReviewQueueState<T> extends State<InstriqReviewQueue<T>> {
       }
       _asyncViewKey.currentState?.reload();
     } catch (e) {
+      // Diàleg previ cancel·lat (p. ex. "Canvi important", schema_v77): no és
+      // un error, simplement no s'aprova.
+      if (e is ApprovalCancelled) return;
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(widget.approveErrorMessage!(e))));
@@ -235,4 +238,10 @@ class _InstriqReviewQueueState<T> extends State<InstriqReviewQueue<T>> {
       ),
     );
   }
+}
+
+/// Llençada per un `onApprove` quan qui aprova cancel·la un diàleg previ: la
+/// cua no mostra cap error ni ho dona per aprovat.
+class ApprovalCancelled implements Exception {
+  const ApprovalCancelled();
 }

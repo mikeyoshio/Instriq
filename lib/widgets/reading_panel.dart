@@ -11,6 +11,7 @@ import '../services/preference_card_service.dart';
 import '../services/reading_service.dart';
 import '../services/tray_service.dart';
 import '../services/workspace_service.dart';
+import '../screens/reading_status_screen.dart';
 
 /// "Llegit i entès" a la fitxa d'una tècnica/protocol, safata o targeta
 /// (schema_v77). Només apareix si a qui mira li han assignat la lectura, o
@@ -19,7 +20,18 @@ class ReadingPanel extends StatefulWidget {
   final String refType;
   final String refId;
 
-  const ReadingPanel({super.key, required this.refType, required this.refId});
+  /// Aprovador o administrador de l'espai: pot assignar-ho i veure qui ho
+  /// ha llegit.
+  final bool canSupervise;
+  final String title;
+
+  const ReadingPanel({
+    super.key,
+    required this.refType,
+    required this.refId,
+    this.canSupervise = false,
+    this.title = '',
+  });
 
   @override
   State<ReadingPanel> createState() => _ReadingPanelState();
@@ -61,6 +73,46 @@ class _ReadingPanelState extends State<ReadingPanel> {
 
   @override
   Widget build(BuildContext context) {
+    final mine = _buildMine(context);
+    if (!widget.canSupervise) return mine;
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        mine,
+        Padding(
+          padding: const EdgeInsets.only(bottom: InstriqSpacing.md),
+          child: Wrap(
+            spacing: InstriqSpacing.sm,
+            runSpacing: InstriqSpacing.xs,
+            children: [
+              OutlinedButton.icon(
+                icon: const Icon(Icons.group_add_outlined, size: 18),
+                label: Text(l10n.readingAssignAction),
+                onPressed: () async {
+                  if (await showAssignReadingSheet(context, widget.refType, widget.refId)) _load();
+                },
+              ),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.fact_check_outlined, size: 18),
+                label: Text(l10n.readingStatusTitle),
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => ReadingStatusScreen(
+                    refType: widget.refType,
+                    refId: widget.refId,
+                    title: widget.title,
+                    versionNumber: _state?.publishedVersion,
+                  ),
+                )),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMine(BuildContext context) {
     final s = _state;
     if (s == null) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;

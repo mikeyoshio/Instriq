@@ -297,7 +297,12 @@ class _PreferenceCardDetailScreenState extends State<PreferenceCardDetailScreen>
                   )
                 else ...[
                   InstriqStaleContentBanner(approvedAt: published.approvedAt),
-                  ReadingPanel(refType: _refType, refId: _card.id),
+                  ReadingPanel(
+                    refType: _refType,
+                    refId: _card.id,
+                    canSupervise: canApprove,
+                    title: published.procedureName,
+                  ),
                   Row(
                     children: [
                       const Icon(Icons.person),

@@ -552,7 +552,8 @@ class _TrayDetailScreenState extends State<TrayDetailScreen> {
                 ],
                 _buildUpstreamBanner(context, l10n, canEdit),
                 InstriqStaleContentBanner(approvedAt: published?.approvedAt),
-                if (published != null) ReadingPanel(refType: _refType, refId: _tray.id),
+                if (published != null)
+                  ReadingPanel(refType: _refType, refId: _tray.id, canSupervise: canApprove, title: published.name),
                 if (published == null)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 24),

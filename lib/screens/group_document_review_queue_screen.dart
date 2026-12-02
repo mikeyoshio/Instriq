@@ -21,6 +21,7 @@ import 'sterilization_method_diff_screen.dart';
 import 'sterilization_review_queue_support.dart';
 import 'technical_info_diff_screen.dart';
 import 'tray_diff_screen.dart';
+import 'reading_status_screen.dart';
 
 /// Cola de aprobación de todo el grupo: versiones en revisión, visible solo
 /// para administradores (hacen de aprobador hasta que exista el rol
@@ -123,7 +124,12 @@ class _DocumentReviewQueueState extends State<_DocumentReviewQueue> {
       commentOf: (v) => v.comment,
       onCompare: _openDiff,
       compareLabel: l10n.compare,
-      onApprove: (v) => GroupDocumentService.instance.approve(v.id),
+      onApprove: (v) => approveWithReadingChoice(
+        context,
+        refType: 'group_document',
+        versionId: v.id,
+        approve: () => GroupDocumentService.instance.approve(v.id),
+      ),
       approveLabel: l10n.approve,
       onReject: (v, comment) =>
           GroupDocumentService.instance.reject(v.id, comment: comment),
@@ -208,7 +214,12 @@ class _TrayReviewQueueState extends State<_TrayReviewQueue> {
       commentOf: (v) => v.comment,
       onCompare: _openDiff,
       compareLabel: l10n.compare,
-      onApprove: (v) => TrayService.instance.approve(v.id),
+      onApprove: (v) => approveWithReadingChoice(
+        context,
+        refType: 'tray',
+        versionId: v.id,
+        approve: () => TrayService.instance.approve(v.id),
+      ),
       approveLabel: l10n.approve,
       onReject: (v, comment) =>
           TrayService.instance.reject(v.id, comment: comment),
@@ -285,7 +296,12 @@ class _PreferenceCardReviewQueueState
       commentOf: (v) => v.comment,
       onCompare: _openDiff,
       compareLabel: l10n.compare,
-      onApprove: (v) => PreferenceCardService.instance.approve(v.id),
+      onApprove: (v) => approveWithReadingChoice(
+        context,
+        refType: 'preference_card',
+        versionId: v.id,
+        approve: () => PreferenceCardService.instance.approve(v.id),
+      ),
       approveLabel: l10n.approve,
       onReject: (v, comment) =>
           PreferenceCardService.instance.reject(v.id, comment: comment),
