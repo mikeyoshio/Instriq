@@ -1615,5 +1615,14 @@
   "contributorReactivateConfirm": "They'll be able to publish again and their published content will be visible again.",
   "contributorSuspendedSnackbar": "Contributor suspended",
   "contributorReactivatedSnackbar": "Contributor reinstated",
-  "appDisclaimer": "An educational and reference tool for adult healthcare professionals and students. It is not a medical device, never gives drug doses and does not replace your hospital's protocols or clinical judgement."
+  "appDisclaimer": "An educational and reference tool for adult healthcare professionals and students. It is not a medical device, never gives drug doses and does not replace your hospital's protocols or clinical judgement.",
+  "readingPendingTitle": "You've been asked to read this",
+  "readingOutdatedTitle": "There's a new version with important changes",
+  "readingPendingBody": "Read it in full and confirm. Your supervisor will see that you've read and understood it, and which version.",
+  "readingConfirmAction": "I have read and understood",
+  "readingConfirmedSnackbar": "Done: it's recorded that you've read and understood it.",
+  "readingConfirmedOn": "Read and understood on {date} (version {version})",
+  "homePendingReadingTitle": "To read ({count})",
+  "readingOutdatedShort": "New version",
+  "readingDueBy": "By {date}"
 }

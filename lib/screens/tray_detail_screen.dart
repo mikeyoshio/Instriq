@@ -37,6 +37,7 @@ import 'tray_form_screen.dart';
 import 'tray_preparation_or_mode_screen.dart';
 import 'tray_preparation_sessions_screen.dart';
 import 'tray_version_history_screen.dart';
+import '../widgets/reading_panel.dart';
 
 /// Vista de lectura de la versión publicada de una bandeja (o el borrador
 /// propio si lo hay). Calcado de [GroupDocumentDetailScreen].
@@ -551,6 +552,7 @@ class _TrayDetailScreenState extends State<TrayDetailScreen> {
                 ],
                 _buildUpstreamBanner(context, l10n, canEdit),
                 InstriqStaleContentBanner(approvedAt: published?.approvedAt),
+                if (published != null) ReadingPanel(refType: _refType, refId: _tray.id),
                 if (published == null)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 24),

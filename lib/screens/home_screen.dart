@@ -42,12 +42,15 @@ import 'team_progress_screen.dart';
 import 'tray_detail_screen.dart';
 import 'trays_screen.dart';
 import 'workspace_list_screen.dart';
+import '../models/reading.dart';
+import '../services/reading_service.dart';
+import '../widgets/reading_panel.dart';
 
 /// Orden de secciones de la pantalla de Inicio (sin búsqueda activa) según el
 /// modo de trabajo — mismo espíritu que `_modeSectionOrder` en
 /// lib/models/work_mode.dart, pero para las secciones del Home en vez de las
 /// de una ficha de instrumento.
-enum HomeSectionKey { radar, startHere, pendingApproval, openIncidents, traysToPrepare, teamProgress, recent, favorites }
+enum HomeSectionKey { radar, pendingReading, startHere, pendingApproval, openIncidents, traysToPrepare, teamProgress, recent, favorites }
 
 // 2.0-beta: sense Dreceres (el seu contingut viu a Cercar, El meu equip i
 // Aprèn). Revisió pendent i incidències obertes surten només si n'hi ha.
@@ -119,6 +122,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // dispararía una consulta nueva a la cola de aprobación.
   Future<List<_PendingApprovalItem>>? _pendingApprovalsFuture;
   Future<List<InstrumentIncident>>? _openIncidentsFuture;
+  Future<List<PendingReading>>? _pendingReadingsFuture;
 
   (int, int)? _learningPathProgress;
   List<SurgicalSlot> _radarSlots = const [];
@@ -157,6 +161,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _onProfileChanged() {
     _pendingApprovalsFuture = null;
     _openIncidentsFuture = null;
+    _pendingReadingsFuture = null;
     _loadGroupContent();
     _loadRecentAndFavorites();
     _loadLearningPathProgress();
@@ -390,6 +395,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _refreshAfterReturn() async {
     _pendingApprovalsFuture = null;
     _openIncidentsFuture = null;
+    _pendingReadingsFuture = null;
     await Future.wait([_loadGroupContent(), _loadRecentAndFavorites()]);
     if (mounted) setState(() {});
   }
@@ -544,11 +550,14 @@ class _HomeScreenState extends State<HomeScreen> {
     final mode = ProfileService.instance.activeWorkModeNotifier.value;
     // Radar (casos d'avui) sempre primer per a tots els modes: si avui hi ha
     // cirurgies, és el més urgent; si no n'hi ha, la secció no apareix.
-    final order = [HomeSectionKey.radar, ..._sectionOrderForMode(mode)];
+    // "Pendent de llegir" (schema_v77) just després del Radar per a tothom:
+    // és feina assignada per la supervisió, sovint amb data límit.
+    final order = [HomeSectionKey.radar, HomeSectionKey.pendingReading, ..._sectionOrderForMode(mode)];
     final sections = <Widget>[];
     for (final key in order) {
       final section = switch (key) {
         HomeSectionKey.radar => _buildRadarSection(context, l10n),
+        HomeSectionKey.pendingReading => _buildPendingReadingSection(context, l10n),
         HomeSectionKey.startHere => _buildStartHereSection(context, l10n),
         HomeSectionKey.pendingApproval => _buildPendingApprovalSection(context, l10n),
         HomeSectionKey.openIncidents => _buildOpenIncidentsSection(context, l10n),
@@ -603,6 +612,49 @@ class _HomeScreenState extends State<HomeScreen> {
           onTap: () => context.go('/buscar'),
         ),
       ],
+    );
+  }
+
+  /// Lectures assignades (schema_v77) que encara no he confirmat, o d'una
+  /// versió antiga. Només si n'hi ha.
+  Widget? _buildPendingReadingSection(BuildContext context, AppLocalizations l10n) {
+    if (!ProfileService.instance.hasHospital) return null;
+    _pendingReadingsFuture ??=
+        ReadingService.instance.fetchMyPending().catchError((_) => <PendingReading>[]);
+    return FutureBuilder<List<PendingReading>>(
+      future: _pendingReadingsFuture,
+      builder: (context, snapshot) {
+        final items = snapshot.data ?? const <PendingReading>[];
+        if (items.isEmpty) return const SizedBox.shrink();
+        final dates = MaterialLocalizations.of(context);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            InstriqSectionHeader(l10n.homePendingReadingTitle(items.length)),
+            const SizedBox(height: InstriqSpacing.md),
+            for (final item in items) ...[
+              InstriqListItem(
+                icon: switch (item.refType) {
+                  'tray' => Icons.inventory_2_outlined,
+                  'preference_card' => Icons.assignment_ind_outlined,
+                  _ => Icons.description_outlined,
+                },
+                title: item.title,
+                subtitle: [
+                  if (item.state == ReadingState.outdated) l10n.readingOutdatedShort,
+                  if (item.via != null) item.via!,
+                  if (item.dueDate != null) l10n.readingDueBy(dates.formatShortDate(item.dueDate!)),
+                ].join(' · '),
+                onTap: () async {
+                  await openReadingRef(context, item.refType, item.refId);
+                  if (mounted) setState(() => _pendingReadingsFuture = null);
+                },
+              ),
+              const SizedBox(height: InstriqSpacing.sm),
+            ],
+          ],
+        );
+      },
     );
   }
 

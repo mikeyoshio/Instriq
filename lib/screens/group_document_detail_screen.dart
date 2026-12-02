@@ -49,6 +49,7 @@ import 'specialty_detail_screen.dart';
 import 'suture_detail_screen.dart';
 import 'tag_detail_screen.dart';
 import 'tray_detail_screen.dart';
+import '../widgets/reading_panel.dart';
 
 class GroupDocumentDetailScreen extends StatefulWidget {
   final GroupDocument document;
@@ -559,6 +560,7 @@ class _GroupDocumentDetailScreenState extends State<GroupDocumentDetailScreen> {
             )
           else ...[
             InstriqStaleContentBanner(approvedAt: published.approvedAt),
+            ReadingPanel(refType: _refType, refId: _document.id),
             if (_specialty != null || published.specialty != null) ...[
               _specialty != null
                   ? InputChip(

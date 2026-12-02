@@ -22,6 +22,7 @@ import 'content_comments_screen.dart';
 import 'preference_card_form_screen.dart';
 import 'preference_card_version_history_screen.dart';
 import 'surgeon_detail_screen.dart';
+import '../widgets/reading_panel.dart';
 
 /// Vista de lectura de la versión publicada de una tarjeta de preferencia (o
 /// el borrador propio si lo hay). Calcado de [TrayDetailScreen].
@@ -296,6 +297,7 @@ class _PreferenceCardDetailScreenState extends State<PreferenceCardDetailScreen>
                   )
                 else ...[
                   InstriqStaleContentBanner(approvedAt: published.approvedAt),
+                  ReadingPanel(refType: _refType, refId: _card.id),
                   Row(
                     children: [
                       const Icon(Icons.person),

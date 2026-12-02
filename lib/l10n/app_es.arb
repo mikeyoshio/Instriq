@@ -1615,5 +1615,14 @@
   "contributorReactivateConfirm": "Podrá volver a publicar y lo que había publicado se volverá a ver.",
   "contributorSuspendedSnackbar": "Colaborador/a suspendido/a",
   "contributorReactivatedSnackbar": "Colaborador/a reactivado/a",
-  "appDisclaimer": "Herramienta educativa y de consulta para profesionales sanitarios y estudiantes mayores de edad. No es un producto sanitario, no da dosis de fármacos y no sustituye el protocolo de tu centro ni el criterio clínico."
+  "appDisclaimer": "Herramienta educativa y de consulta para profesionales sanitarios y estudiantes mayores de edad. No es un producto sanitario, no da dosis de fármacos y no sustituye el protocolo de tu centro ni el criterio clínico.",
+  "readingPendingTitle": "Te piden que leas esto",
+  "readingOutdatedTitle": "Hay una versión nueva con cambios importantes",
+  "readingPendingBody": "Léelo entero y confírmalo. La supervisión verá que lo has leído y entendido, y qué versión.",
+  "readingConfirmAction": "He leído y entendido",
+  "readingConfirmedSnackbar": "Hecho: queda registrado que lo has leído y entendido.",
+  "readingConfirmedOn": "Leído y entendido el {date} (versión {version})",
+  "homePendingReadingTitle": "Pendiente de leer ({count})",
+  "readingOutdatedShort": "Versión nueva",
+  "readingDueBy": "Antes del {date}"
 }

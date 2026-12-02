@@ -1624,5 +1624,17 @@
   "contributorReactivateConfirm": "Podrà tornar a publicar i el que havia publicat es tornarà a veure.",
   "contributorSuspendedSnackbar": "Col·laborador/a suspès/esa",
   "contributorReactivatedSnackbar": "Col·laborador/a reactivat/da",
-  "appDisclaimer": "Eina educativa i de consulta per a professionals sanitaris i estudiants majors d'edat. No és un producte sanitari, no dona dosis de fàrmacs i no substitueix el protocol del teu centre ni el criteri clínic."
+  "appDisclaimer": "Eina educativa i de consulta per a professionals sanitaris i estudiants majors d'edat. No és un producte sanitari, no dona dosis de fàrmacs i no substitueix el protocol del teu centre ni el criteri clínic.",
+  "readingPendingTitle": "Et demanen que llegeixis això",
+  "readingOutdatedTitle": "Hi ha una versió nova amb canvis importants",
+  "readingPendingBody": "Llegeix-ho sencer i confirma-ho. La supervisió veurà que ho has llegit i entès, i quina versió.",
+  "readingConfirmAction": "He llegit i entès",
+  "readingConfirmedSnackbar": "Fet: queda registrat que ho has llegit i entès.",
+  "readingConfirmedOn": "Llegit i entès el {date} (versió {version})",
+  "@readingConfirmedOn": {"placeholders": {"date": {"type": "String"}, "version": {"type": "int"}}},
+  "homePendingReadingTitle": "Pendent de llegir ({count})",
+  "@homePendingReadingTitle": {"placeholders": {"count": {"type": "int"}}},
+  "readingOutdatedShort": "Versió nova",
+  "readingDueBy": "Abans del {date}",
+  "@readingDueBy": {"placeholders": {"date": {"type": "String"}}}
 }
