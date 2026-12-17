@@ -204,7 +204,7 @@ const List<Instrument> kInstruments = [
     image: InstrumentImage(
       url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Kelly_Forceps.svg/500px-Kelly_Forceps.svg.png',
       license: 'CC BY-SA 3.0',
-      attribution: 'Stevegray; conversión Syed, Wikimedia Commons',
+      attribution: 'Stevegray / Syed, Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Kelly_Forceps.svg',
     ),
   ),
