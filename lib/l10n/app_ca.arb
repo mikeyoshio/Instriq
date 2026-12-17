@@ -22,6 +22,9 @@
   "newVersionAvailableTitle": "Nova versió disponible",
   "newVersionDefaultMessage": "Hi ha una versió més recent d'Instriq disponible.",
   "notNow": "Ara no",
+  "storeReviewTitle": "T'està sent útil Instriq?",
+  "storeReviewBody": "Si et va bé, deixa'ns una valoració a la Microsoft Store. Ajuda que altres equips de quiròfan la trobin.",
+  "storeReviewAction": "Valora-la",
   "update": "Actualitza",
 
   "welcomeQuestion": "Formes part d'un equip o vols crear el teu?",

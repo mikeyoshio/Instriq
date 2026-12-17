@@ -22,6 +22,9 @@
   "newVersionAvailableTitle": "Nueva versión disponible",
   "newVersionDefaultMessage": "Hay una versión más reciente de Instriq disponible.",
   "notNow": "Ahora no",
+  "storeReviewTitle": "¿Te está siendo útil Instriq?",
+  "storeReviewBody": "Si te va bien, déjanos una valoración en la Microsoft Store. Ayuda a que otros equipos de quirófano la encuentren.",
+  "storeReviewAction": "Valorarla",
   "update": "Actualizar",
 
   "welcomeQuestion": "¿Formas parte de un equipo o quieres crear el tuyo?",

@@ -104,7 +104,9 @@ class _InstriqAppState extends State<InstriqApp> {
       // completamente nuevo debería ver primero "qué es esto", no un aviso
       // de actualización -- el orden importa aquí, no son independientes.
       await _checkOnboarding();
-      if (!kIsWeb) _checkForUpdate();
+      if (kIsWeb) return;
+      final updateShown = await _checkForUpdate();
+      if (!updateShown && Platform.isWindows) await _maybeAskForStoreReview();
     });
   }
 
@@ -151,19 +153,20 @@ class _InstriqAppState extends State<InstriqApp> {
     await prefs.setBool('has_seen_onboarding', true);
   }
 
-  Future<void> _checkForUpdate() async {
+  /// Torna true si ha mostrat el diàleg (aleshores no demanem valoració).
+  Future<bool> _checkForUpdate() async {
     try {
       final config = await AppVersionService.instance.fetchConfig();
-      if (config == null) return;
+      if (config == null) return false;
       final current = await AppVersionService.instance.currentVersion();
-      if (!AppVersionService.instance.isOlderThan(current, config.latestVersion)) return;
+      if (!AppVersionService.instance.isOlderThan(current, config.latestVersion)) return false;
 
       final prefs = await SharedPreferences.getInstance();
       final dismissedKey = 'dismissed_version_notice_${config.latestVersion}';
-      if (prefs.getBool(dismissedKey) == true) return;
+      if (prefs.getBool(dismissedKey) == true) return false;
 
       final context = _navigatorKey.currentContext;
-      if (context == null || !context.mounted) return;
+      if (context == null || !context.mounted) return false;
       final l10n = AppLocalizations.of(context)!;
       await showDialog<void>(
         context: context,
@@ -180,7 +183,11 @@ class _InstriqAppState extends State<InstriqApp> {
             ),
             FilledButton(
               onPressed: () {
-                final url = Platform.isAndroid ? config.androidUrl : config.iosUrl;
+                final url = Platform.isWindows
+                    ? 'ms-windows-store://pdp/?ProductId=$_storeProductId'
+                    : Platform.isAndroid
+                        ? config.androidUrl
+                        : config.iosUrl;
                 if (url != null) launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
                 Navigator.pop(ctx);
               },
@@ -189,10 +196,51 @@ class _InstriqAppState extends State<InstriqApp> {
           ],
         ),
       );
+      return true;
     } catch (_) {
       // Si falla la comprobación (sin red, tabla no disponible, etc.) no
       // interrumpimos el arranque de la app por esto.
     }
+    return false;
+  }
+
+  static const _storeProductId = '9N1SJ4N98FG3';
+
+  /// Windows (Microsoft Store): un sol cop a la vida, quan ja fa 3 dies que
+  /// la fa servir i l'ha obert 5 vegades, demana una valoració a la Store.
+  /// Amb poques instal·lacions, cada ressenya pesa molt a la fitxa.
+  Future<void> _maybeAskForStoreReview() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool('store_review_asked') == true) return;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final firstSeen = prefs.getInt('first_launch_ms') ?? now;
+    final launches = (prefs.getInt('launch_count') ?? 0) + 1;
+    await prefs.setInt('first_launch_ms', firstSeen);
+    await prefs.setInt('launch_count', launches);
+    if (launches < 5 || now - firstSeen < const Duration(days: 3).inMilliseconds) return;
+
+    final context = _navigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    await prefs.setBool('store_review_asked', true);
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.storeReviewTitle),
+        content: Text(l10n.storeReviewBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.notNow)),
+          FilledButton(
+            onPressed: () {
+              launchUrl(Uri.parse('ms-windows-store://review/?ProductId=$_storeProductId'));
+              Navigator.pop(ctx);
+            },
+            child: Text(l10n.storeReviewAction),
+          ),
+        ],
+      ),
+    );
   }
 
   @override

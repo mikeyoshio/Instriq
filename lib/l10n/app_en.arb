@@ -22,6 +22,9 @@
   "newVersionAvailableTitle": "New version available",
   "newVersionDefaultMessage": "A newer version of Instriq is available.",
   "notNow": "Not now",
+  "storeReviewTitle": "Is Instriq useful to you?",
+  "storeReviewBody": "If you have a moment, leave us a rating on the Microsoft Store. It helps other theatre teams find it.",
+  "storeReviewAction": "Rate it",
   "update": "Update",
 
   "welcomeQuestion": "Are you part of a team, or do you want to create one?",
