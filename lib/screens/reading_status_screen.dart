@@ -271,6 +271,7 @@ Future<void> approveWithReadingChoice(
     ),
   );
   if (ok != true) throw const ApprovalCancelled();
-  if (!important) await ReadingService.instance.markVersionMinor(refType, versionId, true);
+  // Sempre, també si és important: podia quedar marcada d'un intent anterior.
+  await ReadingService.instance.markVersionMinor(refType, versionId, !important);
   await approve();
 }

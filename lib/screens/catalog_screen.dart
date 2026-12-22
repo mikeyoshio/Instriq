@@ -10,7 +10,7 @@ import '../design_system/tokens.dart';
 import '../l10n/app_localizations.dart';
 import '../models/instrument.dart';
 import '../services/catalog_community_photo_service.dart';
-import '../services/profile_service.dart';
+import '../services/contributor_service.dart';
 import '../services/progress_service.dart';
 import '../utils/fuzzy_match.dart';
 import '../utils/instrument_search.dart';
@@ -224,7 +224,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
       appBar: AppBar(
         title: Text(l10n.catalogTitle),
         actions: [
-          if (ProfileService.instance.isAdmin)
+          if (ContributorService.instance.isEditorialBoard)
             IconButton(
               icon: const Icon(Icons.rate_review_outlined),
               tooltip: l10n.communityPhotoReviewTooltip,

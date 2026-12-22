@@ -21,8 +21,13 @@ class ReadingService {
     return list.isEmpty ? null : MyReadingState.fromRow((list.first as Map).cast<String, dynamic>());
   }
 
-  Future<void> confirm(String refType, String refId) =>
-      _client.rpc('confirm_reading', params: {'p_ref_type': refType, 'p_ref_id': refId});
+  /// [version]: la que tenia davant qui confirma. Si mentrestant se n'ha
+  /// publicat una altra, el servidor ho refusa (schema_v78).
+  Future<void> confirm(String refType, String refId, int? version) => _client.rpc('confirm_reading', params: {
+        'p_ref_type': refType,
+        'p_ref_id': refId,
+        'p_expected_version': version,
+      });
 
   Future<void> assign({
     required String refType,

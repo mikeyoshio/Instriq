@@ -61,7 +61,7 @@ class _ReadingPanelState extends State<ReadingPanel> {
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _saving = true);
     try {
-      await ReadingService.instance.confirm(widget.refType, widget.refId);
+      await ReadingService.instance.confirm(widget.refType, widget.refId, _state?.publishedVersion);
       messenger.showSnackBar(SnackBar(content: Text(l10n.readingConfirmedSnackbar)));
       await _load();
     } catch (e) {
