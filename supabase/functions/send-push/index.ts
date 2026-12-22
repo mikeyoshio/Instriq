@@ -152,10 +152,24 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ ok: true, skipped: true, reason: "sin destinatarios" });
     }
 
+    // Solo a personas que hoy pertenecen al centro del evento: el resto de
+    // esta funcion usa service role y no pasa por RLS (schema_v78).
+    const { data: orgProfiles } = record.organization_id
+      ? await admin
+        .from("profiles")
+        .select("id")
+        .eq("organization_id", record.organization_id)
+        .in("id", Array.from(recipientIds))
+      : { data: [] };
+    const allowedIds = (orgProfiles ?? []).map((row) => row.id as string);
+    if (allowedIds.length === 0) {
+      return jsonResponse({ ok: true, skipped: true, reason: "sin destinatarios en el centro" });
+    }
+
     const { data: tokenRows, error: tokenError } = await admin
       .from("device_tokens")
       .select("id, fcm_token, user_id")
-      .in("user_id", Array.from(recipientIds));
+      .in("user_id", allowedIds);
 
     if (tokenError) {
       return jsonResponse({ ok: false, error: `error leyendo device_tokens: ${tokenError.message}` }, 200);
@@ -201,7 +215,7 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({
       ok: true,
       action: record.action,
-      recipients: recipientIds.size,
+      recipients: allowedIds.length,
       tokens_total: tokenRows.length,
       sent,
       failed,
