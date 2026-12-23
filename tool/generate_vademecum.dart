@@ -54,7 +54,20 @@ const specialtyOrder = [
   'anestesiologiaReanimacio',
   'andrologia',
   'cirugiaGeneral',
+  'veterinaria',
+  'militar',
 ];
+
+/// Especialitat -> ids de peces d'altres especialitats que també s'hi fan
+/// servir (lib/data/shared_instruments_data.dart). S'omple a main().
+final sharedIds = <String, Set<String>>{};
+
+void _loadShared(String source) {
+  for (final m in RegExp(r'Specialty\.(\w+): \{([^}]*)\}').allMatches(source)) {
+    sharedIds[m[1]!] = {for (final id in RegExp("'([^']+)'").allMatches(m[2]!)) id[1]!};
+  }
+  if (sharedIds.isEmpty) throw StateError('No shared ids parsed from shared_instruments_data.dart');
+}
 const categoryOrder = [
   'corte',
   'diseccion',
@@ -704,6 +717,10 @@ String _renderInstrumentPage({
 
   final badges = StringBuffer();
   badges.write('<a class="chip" href="$_htmlLangBase/vademecum/$lang/$specialtySlug/">${htmlEscape(specialtyLabel)}</a>');
+  for (final MapEntry(key: spec, value: ids) in sharedIds.entries) {
+    if (spec == instr.specialty || !ids.contains(instr.id)) continue;
+    badges.write('<a class="chip" href="$_htmlLangBase/vademecum/$lang/${kebab(spec)}/">${htmlEscape(specialtyLabels[lang]![spec]!)}</a>');
+  }
   badges.write('<span class="chip is-muted">${htmlEscape(categoryLabel)}</span>');
   if (instr.isNew) badges.write('<span class="chip">${htmlEscape(t('newBadge', lang))}</span>');
 
@@ -1058,6 +1075,7 @@ String _renderHomePage({
   required String lang,
   required Map<String, Map<String, String>> specialtyLabels,
   required Map<String, int> countsBySpecialty,
+  required int totalCount,
 }) {
   final hreflangPaths = {for (final l in languages) l: '/vademecum/$l/'};
   final crumbs = htmlEscape(t('siteTitle', lang));
@@ -1069,8 +1087,6 @@ String _renderHomePage({
     cards.write('<a class="spec-card" href="$_htmlLangBase/vademecum/$lang/${kebab(spec)}/"><b>${htmlEscape(label)}</b>'
         '<span>$count ${htmlEscape(t('instrumentsCount', lang))}</span></a>');
   }
-
-  final totalCount = countsBySpecialty.values.fold<int>(0, (a, b) => a + b);
 
   final body = '''
 <h1>${htmlEscape(t('siteTitle', lang))}</h1>
@@ -1230,12 +1246,9 @@ Future<void> _syncInstrumentCount(
     pattern: RegExp('data-count="[0-9]+"(?=>0</div><div class="label" data-i18n="hero\\.stat1")'),
     replace: (m) => 'data-count="$instrumentalCount"',
   );
-  // Counts every entry in specialtyOrder, including 'general' -- the
-  // enum has 19 real values (Specialty.general and Specialty.cirugiaGeneral
+  // Counts every entry in specialtyOrder, including 'general' (Specialty.general and Specialty.cirugiaGeneral
   // are both legitimate, near-duplicate-named specialties, not a
-  // catch-all to exclude). Fixed to 19 during the landing redesign
-  // (2026-10, docs/CHANGELOG.md); this used to subtract 1 for 'general'
-  // and silently regenerated the wrong value (18) until this fix.
+  // catch-all to exclude).
   final specialtyDataCount = (
     pattern: RegExp('data-count="[0-9]+"(?=>0</div><div class="label" data-i18n="hero\\.stat2")'),
     replace: (m) => 'data-count="${specialtyOrder.length}"',
@@ -1325,10 +1338,20 @@ Future<void> main() async {
   final recognition =
       parseRecognition(await File('${repoRoot.path}/lib/data/instrument_recognition_data.dart').readAsString(encoding: utf8));
   stdout.writeln('Lookalikes: ${lookalikeFamilies.length} families, ${recognition.length} recognition entries.');
+  _loadShared(await File('${repoRoot.path}/lib/data/shared_instruments_data.dart').readAsString(encoding: utf8));
   final bySpecialty = <String, List<Instr>>{};
   for (final i in instruments) {
     bySpecialty.putIfAbsent(i.specialty, () => []).add(i);
   }
+  // Les pròpies primer i després les compartides (no sumen al total).
+  final listed = {
+    for (final spec in specialtyOrder)
+      spec: [
+        ...?bySpecialty[spec],
+        for (final i in instruments)
+          if (i.specialty != spec && (sharedIds[spec]?.contains(i.id) ?? false)) i,
+      ],
+  };
 
   // Esborra pagines orfes d'instruments ja eliminats del catalog (p. ex. les
   // 8 sutures genèriques retirades al commit 812a26e): sense aquest pas, el
@@ -1401,7 +1424,7 @@ Future<void> main() async {
 
   stdout.writeln('Generating specialty index pages...');
   for (final spec in specialtyOrder) {
-    final list = bySpecialty[spec] ?? [];
+    final list = listed[spec]!;
     for (final lang in languages) {
       final html = _renderSpecialtyPage(specialty: spec, lang: lang, specialtyLabels: specialtyLabels, instruments: list);
       final dir = Directory('${vademecumDir.path}/$lang/${kebab(spec)}');
@@ -1414,9 +1437,9 @@ Future<void> main() async {
 
   await prepareReferenceCounts(repoRoot);
   stdout.writeln('Generating home pages...');
-  final countsBySpecialty = {for (final spec in specialtyOrder) spec: (bySpecialty[spec] ?? []).length};
+  final countsBySpecialty = {for (final spec in specialtyOrder) spec: listed[spec]!.length};
   for (final lang in languages) {
-    final html = _renderHomePage(lang: lang, specialtyLabels: specialtyLabels, countsBySpecialty: countsBySpecialty);
+    final html = _renderHomePage(lang: lang, specialtyLabels: specialtyLabels, countsBySpecialty: countsBySpecialty, totalCount: instruments.length);
     final dir = Directory('${vademecumDir.path}/$lang');
     dir.createSync(recursive: true);
     await File('${dir.path}/index.html').writeAsString(html, encoding: utf8);
