@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/instruments_data.dart';
+import '../data/shared_instruments_data.dart';
 import '../design_system/components/instriq_async_view.dart';
 import '../design_system/components/instriq_entity_usage_list.dart';
 import '../l10n/app_localizations.dart';
@@ -45,7 +46,7 @@ class SpecialtyDetailScreen extends StatelessWidget {
   const SpecialtyDetailScreen({super.key, required this.specialty});
 
   List<Instrument> get _catalogInstruments =>
-      kInstruments.where((i) => i.specialty.name == specialty.slug).toList();
+      kInstruments.where((i) => specialtiesOf(i).any((s) => s.name == specialty.slug)).toList();
 
   Future<_SpecialtyUsageData> _load() async {
     await WorkspaceService.instance.fetchWorkspaces();

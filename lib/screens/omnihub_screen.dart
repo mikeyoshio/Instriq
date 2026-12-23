@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../data/instruments_data.dart';
+import '../data/shared_instruments_data.dart';
 import '../design_system/components/instriq_list_item.dart';
 import '../design_system/components/instriq_responsive_content.dart';
 import '../design_system/components/instriq_section_header.dart';
@@ -212,7 +213,7 @@ class OmnihubIndex {
   String _instrumentExtraText(Instrument instrument, String languageCode, AppLocalizations l10n) => [
         instrument.description.forLanguageCode(languageCode),
         instrument.use.forLanguageCode(languageCode),
-        instrument.specialty.label(l10n),
+        for (final s in specialtiesOf(instrument)) s.label(l10n),
         instrument.category.label(l10n),
         for (final m in catalogSterilizationMethods[instrument.id] ?? const []) sterilizationMethodValueLabel(l10n, m),
       ].join(' ');

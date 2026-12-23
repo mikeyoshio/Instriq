@@ -1,7 +1,7 @@
 import '../l10n/app_localizations.dart';
 
 /// Espejo de `organizations.org_type` (`schema_v20_organizations_rename.sql`,
-/// check constraint) -- las mismas 6 categorías que ya existen en la
+/// check constraint) -- las categorías de la
 /// landing ("Per a qui és", `landing/index.html`), ahora también
 /// seleccionables al crear el grupo, no solo como copy de marketing.
 enum OrgType {
@@ -10,7 +10,9 @@ enum OrgType {
   universidad,
   centroSimulacion,
   fabricante,
-  equipoPrivado;
+  equipoPrivado,
+  centroVeterinario,
+  sanidadMilitar;
 
   String get dbValue => switch (this) {
         OrgType.hospital => 'hospital',
@@ -19,6 +21,8 @@ enum OrgType {
         OrgType.centroSimulacion => 'centro_simulacion',
         OrgType.fabricante => 'fabricante',
         OrgType.equipoPrivado => 'equipo_privado',
+        OrgType.centroVeterinario => 'centro_veterinario',
+        OrgType.sanidadMilitar => 'sanidad_militar',
       };
 
   static OrgType fromDb(String value) => switch (value) {
@@ -27,6 +31,8 @@ enum OrgType {
         'centro_simulacion' => OrgType.centroSimulacion,
         'fabricante' => OrgType.fabricante,
         'equipo_privado' => OrgType.equipoPrivado,
+        'centro_veterinario' => OrgType.centroVeterinario,
+        'sanidad_militar' => OrgType.sanidadMilitar,
         _ => OrgType.hospital,
       };
 }
@@ -39,5 +45,7 @@ extension OrgTypeLabel on OrgType {
         OrgType.centroSimulacion => l10n.orgTypeCentroSimulacion,
         OrgType.fabricante => l10n.orgTypeFabricante,
         OrgType.equipoPrivado => l10n.orgTypeEquipoPrivado,
+        OrgType.centroVeterinario => l10n.orgTypeCentroVeterinario,
+        OrgType.sanidadMilitar => l10n.orgTypeSanidadMilitar,
       };
 }

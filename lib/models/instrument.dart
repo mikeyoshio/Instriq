@@ -63,6 +63,8 @@ enum Specialty {
   anestesiologiaReanimacio,
   andrologia,
   cirugiaGeneral,
+  veterinaria,
+  militar,
 }
 
 /// Mismo criterio que [InstrumentCategoryLabel]: requiere `l10n` en vez de
@@ -110,6 +112,10 @@ extension SpecialtyLabel on Specialty {
         return l10n.catalogSpecialtyAndrologia;
       case Specialty.cirugiaGeneral:
         return l10n.catalogSpecialtyCirugiaGeneral;
+      case Specialty.veterinaria:
+        return l10n.catalogSpecialtyVeterinaria;
+      case Specialty.militar:
+        return l10n.catalogSpecialtyMilitar;
     }
   }
 }

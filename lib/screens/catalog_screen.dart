@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../data/instruments_data.dart';
+import '../data/shared_instruments_data.dart';
 import '../design_system/components/instriq_badge.dart';
 import '../design_system/components/instriq_count_badge.dart';
 import '../design_system/components/instriq_responsive_content.dart';
@@ -31,7 +32,7 @@ bool matchesInstrumentFilters(
   final matchesQuery = fuzzyContains(instrument.name.forLanguageCode(languageCode), query) ||
       instrument.aliases.any((a) => fuzzyContains(a, query));
   final matchesCategory = categories.isEmpty || categories.contains(instrument.category);
-  final matchesSpecialty = specialties.isEmpty || specialties.contains(instrument.specialty);
+  final matchesSpecialty = specialties.isEmpty || specialties.any((s) => isInSpecialty(instrument, s));
   final matchesNew = !newOnly || instrument.isNew;
   return matchesQuery && matchesCategory && matchesSpecialty && matchesNew;
 }

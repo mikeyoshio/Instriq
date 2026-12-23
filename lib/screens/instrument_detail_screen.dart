@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../data/instrument_recognition_data.dart';
 import '../data/instruments_data.dart';
 import '../data/lookalikes_data.dart';
+import '../data/shared_instruments_data.dart';
 import '../design_system/components/instriq_badge.dart';
 import '../design_system/components/instriq_responsive_content.dart';
 import '../design_system/tokens.dart';
@@ -651,7 +652,7 @@ class _InstrumentDetailScreenState extends State<InstrumentDetailScreen> {
       child: Wrap(
         spacing: 8,
         children: [
-          Chip(label: Text(instrument.specialty.label(l10n))),
+          for (final s in specialtiesOf(instrument)) Chip(label: Text(s.label(l10n))),
           Chip(label: Text(instrument.category.label(l10n))),
         ],
       ),

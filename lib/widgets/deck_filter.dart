@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/shared_instruments_data.dart';
 import '../l10n/app_localizations.dart';
 import '../models/instrument.dart';
 
@@ -16,7 +17,7 @@ class DeckFilter {
   bool get isAll => category == null && specialty == null;
 
   bool matches(Instrument i) =>
-      (category == null || i.category == category) && (specialty == null || i.specialty == specialty);
+      (category == null || i.category == category) && (specialty == null || isInSpecialty(i, specialty!));
 
   String label(AppLocalizations l10n) =>
       category?.label(l10n) ?? specialty?.label(l10n) ?? l10n.allSpecialtiesLabel;

@@ -151,6 +151,8 @@
   "catalogSpecialtyAnestesiologiaReanimacio": "Anesthesiology and resuscitation",
   "catalogSpecialtyAndrologia": "Andrology",
   "catalogSpecialtyCirugiaGeneral": "General and Digestive Surgery",
+  "catalogSpecialtyVeterinaria": "Veterinary",
+  "catalogSpecialtyMilitar": "Military and field medicine",
   "instrumentsCount": "{count, plural, one {1 instrument} other {{count} instruments}}",
   "@instrumentsCount": {"placeholders": {"count": {"type": "int"}}},
   "noResultsFilters": "No results with these filters",
@@ -678,6 +680,8 @@
   "orgTypeCentroSimulacion": "Simulation center",
   "orgTypeFabricante": "Instrument manufacturer",
   "orgTypeEquipoPrivado": "Private team",
+  "orgTypeCentroVeterinario": "Veterinary centre",
+  "orgTypeSanidadMilitar": "Military medical service",
   "groupNameFieldLabel": "Group name",
   "registerGroupButton": "Register group",
 
