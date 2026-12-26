@@ -1,4 +1,4 @@
-# Fitxa de Google Play — Instriq 1.4.1
+# Fitxa de Google Play — Instriq 1.5.1
 
 Paquet: `org.app.Instriq` · AAB: `build/app/outputs/bundle/release/app-release.aab`
 Categoria: Educació (o Medicina) · Contingut: tots els públics · Sense anuncis · Gratuïta.
@@ -32,13 +32,13 @@ TRABAJA EN EQUIPO
 
 En castellano, catalán e inglés. Proyecto de código abierto. Instriq es una herramienta educativa y de apoyo: sigue siempre el protocolo de tu centro.
 
-**Novedades de la versión 1.4.0:**
-• Parecidos: distingue las piezas que más se confunden.
-• «Cómo reconocerlo» y «No confundir con» en las fichas.
-• Tarjetas y quiz por bloque (corte, disección, sutura…).
-• Mesa de Mayo y plano del quirófano.
-• Búsqueda mejor ordenada, con fotos.
-• ECG con 20 ritmos y tiras siempre distintas.
+**Novedades de la versión 1.5.1:**
+• Nuevas especialidades: Veterinaria y Sanidad militar. El catálogo llega a 849 fichas.
+• Los centros veterinarios y de sanidad militar ya pueden registrarse.
+• «Leído y entendido»: asigna lecturas a tu equipo y consulta quién las ha confirmado.
+• Planes de acogida para el personal nuevo.
+• Más seguridad en permisos, aprobaciones y avisos.
+• Corregidos errores al crear un centro, unirse a él, exportar los datos y eliminar la cuenta.
 
 ---
 
@@ -68,13 +68,13 @@ TREBALLA EN EQUIP
 
 En català, castellà i anglès. Projecte de codi obert. Instriq és una eina educativa i de suport: segueix sempre el protocol del teu centre.
 
-**Novetats de la versió 1.4.0:**
-• Semblants: distingeix les peces que més es confonen.
-• «Com reconèixer-lo» i «No confondre amb» a les fitxes.
-• Targetes i qüestionari per bloc (tall, dissecció, sutura…).
-• Mesa de Mayo i pla del quiròfan.
-• Cerca més ben ordenada, amb fotos.
-• ECG amb 20 ritmes i tires sempre diferents.
+**Novetats de la versió 1.5.1:**
+• Noves especialitats: Veterinària i Sanitat militar. El catàleg arriba a 849 fitxes.
+• Els centres veterinaris i de sanitat militar ja es poden registrar.
+• «Llegit i entès»: assigna lectures al teu equip i consulta qui les ha confirmat.
+• Plans d'acollida per al personal nou.
+• Més seguretat en permisos, aprovacions i avisos.
+• Corregits errors en crear un centre, unir-s'hi, exportar les dades i eliminar el compte.
 
 ---
 
@@ -104,10 +104,10 @@ WORK AS A TEAM
 
 In English, Spanish and Catalan. Open-source project. Instriq is an educational and support tool: always follow your hospital's protocol.
 
-**What's new in 1.4.0:**
-• Lookalikes: tell apart the instruments people mix up.
-• "How to recognise it" and "Don't confuse with" on instrument pages.
-• Flashcards and quiz by group (cutting, dissecting, suturing…).
-• Mayo stand and operating room map.
-• Better-ranked search, with photos.
-• ECG with 20 rhythms and ever-changing strips.
+**What's new in 1.5.1:**
+• New specialties: Veterinary and Military medicine. The catalog now has 849 entries.
+• Veterinary and military medical centres can now register.
+• "Read and understood": assign reading to your team and see who has confirmed it.
+• Onboarding plans for new staff.
+• Stronger security for permissions, approvals and notifications.
+• Fixed errors when creating or joining a centre, exporting your data and deleting your account.
