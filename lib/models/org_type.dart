@@ -11,7 +11,6 @@ enum OrgType {
   centroSimulacion,
   fabricante,
   equipoPrivado,
-  centroVeterinario,
   sanidadMilitar;
 
   String get dbValue => switch (this) {
@@ -21,7 +20,6 @@ enum OrgType {
         OrgType.centroSimulacion => 'centro_simulacion',
         OrgType.fabricante => 'fabricante',
         OrgType.equipoPrivado => 'equipo_privado',
-        OrgType.centroVeterinario => 'centro_veterinario',
         OrgType.sanidadMilitar => 'sanidad_militar',
       };
 
@@ -31,7 +29,6 @@ enum OrgType {
         'centro_simulacion' => OrgType.centroSimulacion,
         'fabricante' => OrgType.fabricante,
         'equipo_privado' => OrgType.equipoPrivado,
-        'centro_veterinario' => OrgType.centroVeterinario,
         'sanidad_militar' => OrgType.sanidadMilitar,
         _ => OrgType.hospital,
       };
@@ -45,7 +42,6 @@ extension OrgTypeLabel on OrgType {
         OrgType.centroSimulacion => l10n.orgTypeCentroSimulacion,
         OrgType.fabricante => l10n.orgTypeFabricante,
         OrgType.equipoPrivado => l10n.orgTypeEquipoPrivado,
-        OrgType.centroVeterinario => l10n.orgTypeCentroVeterinario,
         OrgType.sanidadMilitar => l10n.orgTypeSanidadMilitar,
       };
 }

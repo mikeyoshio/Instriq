@@ -24,7 +24,7 @@ void main() {
       expect(shared.where((id) => byId[id] == null || byId[id]!.specialty == specialty), isEmpty);
     }
     final kelly = byId['pinza-kelly']!;
-    expect(isInSpecialty(kelly, Specialty.veterinaria), isTrue);
+    expect(isInSpecialty(kelly, Specialty.militar), isTrue);
     expect(isInSpecialty(kelly, Specialty.odontologia), isFalse);
     expect(specialtiesOf(kelly).first, kelly.specialty);
   });

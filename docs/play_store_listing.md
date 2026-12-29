@@ -1,4 +1,4 @@
-# Fitxa de Google Play — Instriq 1.5.1
+# Fitxa de Google Play — Instriq 1.5.2
 
 Paquet: `org.app.Instriq` · AAB: `build/app/outputs/bundle/release/app-release.aab`
 Categoria: Educació (o Medicina) · Contingut: tots els públics · Sense anuncis · Gratuïta.
@@ -32,9 +32,9 @@ TRABAJA EN EQUIPO
 
 En castellano, catalán e inglés. Proyecto de código abierto. Instriq es una herramienta educativa y de apoyo: sigue siempre el protocolo de tu centro.
 
-**Novedades de la versión 1.5.1:**
-• Nuevas especialidades: Veterinaria y Sanidad militar. El catálogo llega a 849 fichas.
-• Los centros veterinarios y de sanidad militar ya pueden registrarse.
+**Novedades de la versión 1.5.2:**
+• Nueva especialidad: Sanidad militar. El catálogo llega a 829 fichas.
+• Los servicios de sanidad militar ya pueden registrarse.
 • «Leído y entendido»: asigna lecturas a tu equipo y consulta quién las ha confirmado.
 • Planes de acogida para el personal nuevo.
 • Más seguridad en permisos, aprobaciones y avisos.
@@ -68,9 +68,9 @@ TREBALLA EN EQUIP
 
 En català, castellà i anglès. Projecte de codi obert. Instriq és una eina educativa i de suport: segueix sempre el protocol del teu centre.
 
-**Novetats de la versió 1.5.1:**
-• Noves especialitats: Veterinària i Sanitat militar. El catàleg arriba a 849 fitxes.
-• Els centres veterinaris i de sanitat militar ja es poden registrar.
+**Novetats de la versió 1.5.2:**
+• Nova especialitat: Sanitat militar. El catàleg arriba a 829 fitxes.
+• Els serveis de sanitat militar ja es poden registrar.
 • «Llegit i entès»: assigna lectures al teu equip i consulta qui les ha confirmat.
 • Plans d'acollida per al personal nou.
 • Més seguretat en permisos, aprovacions i avisos.
@@ -104,9 +104,9 @@ WORK AS A TEAM
 
 In English, Spanish and Catalan. Open-source project. Instriq is an educational and support tool: always follow your hospital's protocol.
 
-**What's new in 1.5.1:**
-• New specialties: Veterinary and Military medicine. The catalog now has 849 entries.
-• Veterinary and military medical centres can now register.
+**What's new in 1.5.2:**
+• New specialty: Military medicine. The catalog now has 829 entries.
+• Military medical services can now register.
 • "Read and understood": assign reading to your team and see who has confirmed it.
 • Onboarding plans for new staff.
 • Stronger security for permissions, approvals and notifications.

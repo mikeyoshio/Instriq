@@ -54,7 +54,6 @@ const specialtyOrder = [
   'anestesiologiaReanimacio',
   'andrologia',
   'cirugiaGeneral',
-  'veterinaria',
   'militar',
 ];
 
