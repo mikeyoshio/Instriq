@@ -1,31 +1,58 @@
 -- Centro de demostración: personas, protocolos y lecturas FICTICIOS.
 --
--- Antes: 1) con una cuenta nueva, crear en la app un centro que se llame
--- exactamente «Hospital Demo Instriq»; 2) con otra cuenta nueva, unirse con el
--- código. La primera hace de supervisión y la segunda de enfermería.
+-- Crea el centro «Hospital Demo Instriq» y dos cuentas con las que entrar:
+--   supervisora@instriq-demo.invalid   (administra el centro)
+--   enfermera@instriq-demo.invalid     (recibe las lecturas)
+-- Antes de ejecutar, escribir una contraseña en v_clave, en el SQL Editor.
+-- NO guardarla en este archivo: el repositorio es público.
 --
--- Se puede volver a ejecutar: deja el ejemplo como al principio (borra lo que
--- haya en ese centro, nunca en otros). Para quitarlo: centro_demo_borrar.sql.
+-- Se puede volver a ejecutar: deja el ejemplo como al principio y nunca toca
+-- otros centros. Las cuentas se conservan; si v_clave está vacía, también su
+-- contraseña. Para quitarlo todo: centro_demo_borrar.sql.
 do $$
 declare
-  v_nombre constant text := 'Hospital Demo Instriq';
+  v_clave constant text := '';  -- <- aquí, 12 caracteres o más
   v_dias constant date[] := array[(now() at time zone 'Europe/Madrid')::date, date '2027-02-16'];
-  o uuid; jefa uuid; enf uuid; n int;
+  -- Ids fijos: así el script solo puede tocar lo que creó él mismo.
+  o constant uuid := 'de300000-0000-4000-8000-0000000000a0';
+  jefa constant uuid := 'de300000-0000-4000-8000-000000000101';
+  enf constant uuid := 'de300000-0000-4000-8000-000000000102';
   ws uuid; t_enf uuid; t_anes uuid; t_new uuid;
   d_check uuid; d_check1 uuid; d_check2 uuid; d_rec uuid; d_rec1 uuid; d_cole uuid; d_cole1 uuid; d_mue uuid; d_mue1 uuid;
   b_lap uuid; b_lap1 uuid; b_gen uuid; b_gen1 uuid; tarjeta uuid; tarjeta1 uuid; cir uuid; proc uuid; plan uuid;
   esp uuid; dia date;
-  -- Ids fijos: marcan a las personas ficticias, que no pueden iniciar sesión.
+  -- El resto del equipo no puede iniciar sesión.
   p uuid[] := array(select ('de300000-0000-4000-8000-00000000000' || i)::uuid from generate_series(1, 8) i);
   nombres text[] := array['Marta Soler', 'Jordi Vidal', 'Laia Ferrer', 'Carla Muñoz', 'Pau Serra', 'Núria Roca', 'Àlex Martín', 'Irene Costa'];
 begin
-  select count(*) into n from organizations where name = v_nombre;
-  if n <> 1 then raise exception 'Tiene que haber un solo centro «%» y hay %.', v_nombre, n; end if;
-  select id, owner_id into o, jefa from organizations where name = v_nombre and created_at >= '2026-12-30';
-  if o is null or jefa is null then raise exception 'Ese centro no es el de demostración: no toco nada.'; end if;
-  select count(*) into n from profiles where organization_id = o and id <> jefa and id <> all (p);
-  if n <> 1 then raise exception 'Además de quien creó el centro tiene que haber una sola cuenta más y hay %.', n; end if;
-  select id into enf from profiles where organization_id = o and id <> jefa and id <> all (p);
+  perform set_config('search_path', 'public, extensions', true);
+  if v_clave = '' then
+    if (select count(*) from auth.users where id in (jefa, enf)) <> 2 then
+      raise exception 'Escribe una contraseña en v_clave (la primera línea después de «declare»).';
+    end if;
+  elsif length(v_clave) < 12 then
+    raise exception 'La contraseña tiene que tener 12 caracteres o más.';
+  end if;
+
+  -- Las dos cuentas, con el correo ya confirmado.
+  insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, confirmation_token, recovery_token,
+                          email_change_token_new, email_change, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+  select '00000000-0000-0000-0000-000000000000', c.id, 'authenticated', 'authenticated', c.email, crypt(v_clave, gen_salt('bf')), now(),
+         '', '', '', '', '{"provider": "email", "providers": ["email"]}', '{}', now(), now()
+  from (values (jefa, 'supervisora@instriq-demo.invalid'), (enf, 'enfermera@instriq-demo.invalid')) c(id, email)
+  where v_clave <> ''
+  on conflict (id) do update set encrypted_password = excluded.encrypted_password, updated_at = now();
+  insert into auth.identities (id, user_id, provider_id, provider, identity_data, created_at, updated_at)
+  select gen_random_uuid(), u.id, u.id::text, 'email', jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true), now(), now()
+  from auth.users u
+  where u.id in (jefa, enf) and not exists (select 1 from auth.identities i where i.user_id = u.id);
+
+  insert into organizations (id, name, invite_code, created_by, owner_id, org_type)
+  select o, 'Hospital Demo Instriq',
+         (select string_agg(substr('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', get_byte(b.x, i) % 32 + 1, 1), '')
+          from (select gen_random_bytes(8) as x) b, generate_series(0, 7) i),
+         jefa, jefa, 'hospital'
+  on conflict (id) do nothing;
 
   -- Empezar de cero, solo en este centro.
   perform set_config('app.bypass_profile_guard', 'on', true);
@@ -52,6 +79,10 @@ begin
   insert into profiles (id, organization_id, display_name)
   select p[i], o, nombres[i] from generate_series(1, 8) i
   on conflict (id) do update set organization_id = excluded.organization_id, display_name = excluded.display_name;
+
+  insert into profiles (id, organization_id, is_admin, display_name)
+  values (jefa, o, true, 'Clara Vives'), (enf, o, false, 'Sara Molina')
+  on conflict (id) do update set organization_id = excluded.organization_id, is_admin = excluded.is_admin, display_name = excluded.display_name;
 
   insert into teams (organization_id, name) values (o, 'Enfermería quirúrgica') returning id into t_enf;
   insert into teams (organization_id, name) values (o, 'Anestesia') returning id into t_anes;
@@ -175,4 +206,4 @@ select (select count(*) from profiles where organization_id = o.id) as personas,
        (select count(*) from group_documents where organization_id = o.id) as documentos,
        (select count(*) from trays where organization_id = o.id) as bandejas,
        (select count(*) from reading_confirmations where organization_id = o.id) as lecturas
-from organizations o where o.name = 'Hospital Demo Instriq';
+from organizations o where o.id = 'de300000-0000-4000-8000-0000000000a0';

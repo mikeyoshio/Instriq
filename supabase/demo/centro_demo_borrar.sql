@@ -1,19 +1,16 @@
--- Quita el centro de demostración y sus personas ficticias (centro_demo.sql).
--- Las dos cuentas reales quedan sin centro; se eliminan desde la app.
+-- Quita el centro de demostración, sus dos cuentas y las personas ficticias
+-- (centro_demo.sql). No toca nada más.
 do $$
 declare
-  o uuid; n int;
-  p uuid[] := array(select ('de300000-0000-4000-8000-00000000000' || i)::uuid from generate_series(1, 8) i);
+  v_centro constant uuid := 'de300000-0000-4000-8000-0000000000a0';
 begin
-  select count(*) into n from organizations where name = 'Hospital Demo Instriq' and created_at >= '2026-12-30';
-  if n <> 1 then raise exception 'Tiene que haber un solo centro de demostración y hay %.', n; end if;
-  select id into o from organizations where name = 'Hospital Demo Instriq' and created_at >= '2026-12-30';
-  if (select count(*) from profiles where organization_id = o and id <> all (p)) > 2 then
-    raise exception 'En ese centro hay más cuentas reales de las previstas: no borro nada.';
+  if exists (select 1 from profiles pr join auth.users u on u.id = pr.id
+             where pr.organization_id = v_centro and u.email not like '%@instriq-demo.invalid') then
+    raise exception 'Alguien más se ha unido al centro de demostración: no borro nada.';
   end if;
   perform set_config('app.bypass_profile_guard', 'on', true);
-  delete from auth.users where id = any (p);
-  delete from organizations where id = o;
+  delete from organizations where id = v_centro;
+  delete from auth.users where email like '%@instriq-demo.invalid' and id::text like 'de300000-0000-4000-8000-%';
 end $$;
-select not exists (select 1 from organizations where name = 'Hospital Demo Instriq') as centro_borrado,
-       not exists (select 1 from auth.users where email like '%@instriq-demo.invalid') as personas_borradas;
+select not exists (select 1 from organizations where id = 'de300000-0000-4000-8000-0000000000a0') as centro_borrado,
+       not exists (select 1 from auth.users where email like '%@instriq-demo.invalid') as cuentas_borradas;
