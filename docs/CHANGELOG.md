@@ -466,6 +466,13 @@ Amb això es tanquen les 6 propostes confirmades com a reals pel document de pro
   - Informe d'incidències en PDF, també les verificades, amb causa, acció i qui ho ha resolt i verificat. No diu qui ho va comunicar. El registre d'auditoria també s'exporta.
   - Opció per centre: qui escriu una versió no la pot aprovar, tampoc l'administració. S'aplica a protocols, safates, targetes, instrumental propi i esterilització.
   - Corregit: un PDF amb una taula de més d'una pàgina (p. ex. les lectures d'un equip gran) donava error, i no hi sortien «—», «€» ni les cometes tipogràfiques.
+- **1.7.1** (pubspec 1.7.1+20, MSIX 1.7.1.0, sense SQL): sense connexió.
+  - El progrés d'aprenentatge fet sense xarxa es desa a l'aparell i s'envia quan torna. Abans es perdia en tancar l'app.
+  - Perfil, espais, rols, cirurgians, procediments i agenda de la setmana: si no hi ha xarxa, es mostra l'última còpia amb un avís. El contingut dels casos d'avui es desa sol en obrir Avui; si en falta res, el cas ho diu.
+  - La web s'obre sense xarxa després de la primera visita (`web/sw.js`). No desa mai respostes de Supabase.
+  - En tancar la sessió s'esborren de l'aparell les còpies del contingut del centre. El progrés per enviar es conserva.
+  - Corregit: amb la sessió caducada i sense xarxa, l'app no feia servir les còpies que ja tenia.
+  - Continuen necessitant xarxa: aprovar, confirmar lectures i validar competències (són evidències).
 - **1.7.0** (2027-01-01, pubspec 1.7.0+19, MSIX 1.7.0.0, `schema_v82_reading_questions.sql` i `schema_v83_originals_competencies_maintenance.sql`, executats): formació i safates.
   - Preguntes de comprensió: qui aprova n'hi pot posar a una lectura; cal encertar-les totes per confirmar. Les respostes correctes no surten del servidor i els errors no es guarden.
   - Competències validades: qui aprova signa que una persona sap fer una tècnica o muntar una safata, amb caducitat opcional. Un canvi important demana tornar-la a validar. Informe en PDF.
