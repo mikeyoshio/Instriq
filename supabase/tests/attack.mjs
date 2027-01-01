@@ -159,6 +159,61 @@ r=await as('editA',`select confirm_reading('group_document',$1)`,[docQ.document_
 await sys(`delete from reading_confirmations where ref_id=$1`,[docQ.document_id]);
 }
 
+if((await sys(`select to_regclass('public.competencies') is not null ok`))[0].ok){
+console.log('\n3d. PDF original, competencias y mantenimiento (v83)');
+const d1=await newDoc(W), U1='11111111-1111-4111-8111-111111111111', U2='22222222-2222-4222-8222-222222222222';
+const path1=`${A.id}/${W}/${d1.document_id}/${U1}.pdf`, path2=`${A.id}/${W}/${d1.document_id}/${U2}.pdf`;
+const up=(who,name)=>as(who,`insert into storage.objects(bucket_id,name) values('document-files',$1)`,[name]);
+const see=async(who,name)=>(await as(who,`select name from storage.objects where bucket_id='document-files' and name=$1`,[name])).rows.length;
+for(const n of ['readA','adminB',null]){ r=await up(n,path1); t((n||'un anónimo')+' no sube un PDF',!!r.err,r.err||''); }
+for(const [n,x] of [['otra carpeta',`${A.id}/${W}/x.pdf`],['otro documento de otro centro',`${B.id}/${WB}/${d1.document_id}/${U1}.pdf`],['otra extensión',path1.replace('.pdf','.html')],['ruta con ..',`${A.id}/${W}/${d1.document_id}/../${U1}.pdf`]]){ r=await up('editA',x); t('ni el editor en '+n,!!r.err); }
+r=await up('editA',path1); t('el editor SI lo sube',!r.err,r.err||''); await must('editA',`insert into storage.objects(bucket_id,name) values('document-files',$1)`,[path2]);
+await sys(`insert into storage.objects(bucket_id,name) values('document-files',$1)`,[`${B.id}/${WB}/${d1.document_id}/${U2}.pdf`]);
+t('un lector no lo ve mientras no está publicado',await see('readA',path1)===0); t('... ni otro centro',await see('adminB',path1)===0);
+const pos=(who,doc,base)=>as(who,`insert into group_document_versions(document_id,version_number,status,title,author_id,based_on_version_id) select $1::uuid,(select max(version_number)+1 from group_document_versions where document_id=$1::uuid),'draft','Protocolo',$2::uuid,$3::uuid returning *`,[doc,uid(who),base]);
+let e1=(await pos('editA',d1.document_id,d1.id)).rows[0];
+r=await as('editA',`update group_document_versions set attachment_path=$1,attachment_name='x' where id=$2`,[`${B.id}/${WB}/${d1.document_id}/${U2}.pdf`,e1.id]); t('no se puede apuntar al PDF de otro centro',!!r.err,r.err||'');
+r=await as('editA',`update group_document_versions set attachment_path=$1,attachment_name='Original.pdf',consumables='[{"name":"gasa"}]',patient_positioning='supino',anesthesia_notes='general',related_suture_ids='["s1"]' where id=$2`,[path1,e1.id]); t('adjuntarlo al borrador',!r.err&&r.n===1,r.err||'');
+await must('editA',`select submit_group_document_version_for_review($1)`,[e1.id]);
+t('en revisión: quien aprueba SI lo ve, el lector no',await see('apprA',path1)===1&&await see('readA',path1)===0);
+await must('apprA',`select approve_group_document_version($1)`,[e1.id]);
+t('publicado: el lector SI lo ve, otro centro no, anónimo no',await see('readA',path1)===1&&await see('adminB',path1)===0&&await see(null,path1)===0); t('... y el que nadie usa no',await see('readA',path2)===0);
+await as('editA',`delete from storage.objects where name=$1`,[path1]); await as('apprA',`update storage.objects set name='x' where name=$1`,[path1]); t('nadie lo borra ni lo cambia',await see('readA',path1)===1);
+const e2=(await pos('editA',d1.document_id,e1.id)).rows[0];
+t('editar conserva PDF, consumibles, posición, anestesia y suturas',e2?.attachment_path===path1&&e2.attachment_name==='Original.pdf'&&e2.consumables[0]?.name==='gasa'&&e2.patient_positioning==='supino'&&e2.anesthesia_notes==='general'&&e2.related_suture_ids[0]==='s1');
+r=await as('editA',`update group_document_versions set attachment_path=null,consumables='[]' where id=$1 returning attachment_name,consumables`,[e2.id]); t('... y quien edita SI los puede quitar',!r.err&&r.rows[0].attachment_name===null&&r.rows[0].consumables.length===0,r.err||'');
+const rs=(await must('editA',`select restore_group_document_version($1) id`,[e1.id]))[0].id; t('restaurar también los conserva',(await sys(`select patient_positioning p from group_document_versions where id=$1`,[rs]))[0].p==='supino');
+const dB=await newDoc(WB,'adminB','adminB'); r=await pos('adminB',dB.document_id,e1.id); t('basarse en una versión de otro centro no copia nada',!r.rows[0]?.attachment_path&&!r.rows[0]?.patient_positioning,r.err||'');
+
+const val=(who,u,ref=d1.document_id,until=null)=>as(who,`select validate_competency($1,'group_document',$2,$3)`,[uid(u),ref,until]);
+for(const n of ['editA','readA','adminB',null]){ r=await val(n,'readA'); t((n||'un anónimo')+' no valida competencias',!!r.err,r.err||''); }
+r=await val('apprA','apprA'); t('nadie se valida a sí mismo',!!r.err,r.err||'');
+r=await val('apprA','userB'); t('ni a alguien de otro centro',!!r.err,r.err||'');
+r=await val('apprA','readA',docW2.document_id); t('ni sobre un espacio donde no aprueba',!!r.err,r.err||'');
+r=await val('apprA','readA',d1.document_id,'2020-01-01'); t('ni con caducidad pasada',!!r.err,r.err||'');
+r=await val('apprA','readA'); t('quien aprueba SI',!r.err,r.err||''); await val('apprA','readA'); await must('apprA',`select validate_competency($1,'group_document',$2)`,[uid('editA'),d1.document_id]);
+const comp=async who=>(await as(who,`select * from list_competencies()`)).rows;
+let cs=await comp('readA'); t('cada uno ve solo las suyas, sin poder tocarlas',cs.length===1&&cs[0].user_id===uid('readA')&&cs[0].validated_by_name==='apprA'&&cs[0].state==='ok'&&!cs[0].can_manage);
+t('quien aprueba ve las del espacio; otro centro, ninguna',(await comp('apprA')).length===2&&(await comp('adminB')).length===0);
+r=await as('readA',`select * from competencies`); t('lo mismo leyendo la tabla',r.rows.length===1); for(const s of [`insert into competencies select * from competencies`,`update competencies set valid_until='2099-01-01'`,`delete from competencies`]){ r=await as('readA',s); t('tabla protegida: '+s.slice(0,6),!!r.err,r.err||''); }
+r=await as('readA',`select revoke_competency($1)`,[cs[0].id]); t('no se la retira uno mismo',!!r.err); r=await as('adminB',`select revoke_competency($1)`,[cs[0].id]); t('ni otro centro',!!r.err);
+await sys(`update competencies set valid_until=current_date-1 where id=$1`,[cs[0].id]); t('caducada',(await comp('readA'))[0].state==='expired'); await sys(`update competencies set valid_until=null where id=$1`,[cs[0].id]);
+const e3=(await pos('editA',d1.document_id,e1.id)).rows[0]; await must('editA',`select submit_group_document_version_for_review($1)`,[e3.id]); await must('apprA',`select approve_group_document_version($1)`,[e3.id]);
+t('tras un cambio importante pide volver a validarla',(await comp('readA'))[0].state==='outdated');
+r=await as('readA',`select export_my_account_data() d`); t('la exportación RGPD las incluye',r.rows[0]?.d.competencies?.length===1&&!!r.rows[0].d.reading_confirmations,r.err||'');
+r=await as('apprA',`select revoke_competency($1)`,[cs[0].id]); t('quien aprueba SI la retira, con registro',!r.err&&(await comp('readA')).length===0&&(await sys(`select count(*)::int c from audit_log where action like 'competency_%'`))[0].c===4,r.err||'');
+await sys(`delete from competencies`);
+
+const mk=async(org,w,interval,last)=>{const i=(await sys(`insert into instrument_technical_info(instrument_ref_type,instrument_ref_id,organization_id,workspace_id) values('catalog','m'||gen_random_uuid(),$1,$2) returning id`,[org,w]))[0].id; const v=(await sys(`insert into instrument_technical_info_versions(info_id,version_number,status,maintenance_interval_days,last_maintenance_at,approved_at) values($1,1,'published',$2,current_date-$3::int,now()-interval '1 year') returning id`,[i,interval,last]))[0].id; await sys(`update instrument_technical_info set published_version_id=$1 where id=$2`,[v,i]); return i;};
+const late=await mk(A.id,W,90,100), soon=await mk(A.id,W,90,60), far=await mk(A.id,W,90,59), noDate=await mk(A.id,W,90,null), none=await mk(A.id,W,null,500), zero=await mk(A.id,W,0,500), otherB=await mk(B.id,WB,90,100), pub=await mk(null,null,90,100);
+const due=async who=>(await as(who,`select info_id from my_maintenance_due()`)).rows.map(x=>x.info_id).sort().join();
+t('avisa de lo vencido y de los próximos 30 días',await due('editA')===[late,soon,noDate].sort().join()); t('... cada centro lo suyo, y no a quien solo lee',await due('adminB')===otherB&&await due('readA')==='');
+for(const [n,i] of [['readA',late],['adminB',late],['editA',otherB],['editA',pub],['editA',none]]){ r=await as(n,`select record_maintenance($1)`,[i]); t('no apunta mantenimiento: '+n,!!r.err,r.err||''); }
+r=await as('editA',`select record_maintenance($1)`,[late]); t('el editor SI lo apunta, desaparece del aviso y queda registrado',!r.err&&!(await due('editA')).includes(late)&&(await sys(`select count(*)::int c from audit_log where action='maintenance_recorded'`))[0].c===1,r.err||'');
+// Los dos ficheros se pueden volver a ejecutar sin romper nada.
+for(const f of ['schema_v82_reading_questions.sql','schema_v83_originals_competencies_maintenance.sql']){ let e=''; try{ const out=await db.exec((await import('node:fs')).readFileSync('../'+f,'utf8')); const v=out.at(-1).rows[0]; e=Object.entries(v).filter(([k,x])=>x!==true&&k!=='documents_a_repassar').map(([k])=>k).join(); }catch(x){ e=x.message; } t('se puede repetir y da todo true: '+f,!e,e); }
+}
+
 console.log('\n4. Personas y cuentas');
 await must('adminA',`insert into team_members(team_id,user_id) values($1,$2)`,[teamA,uid('userB')]).catch(()=>{});
 r=await as('apprA',`select * from reading_status('group_document',$1)`,[doc.document_id]); t('añadir a mano a alguien de otro centro no revela su nombre',!r.rows.some(x=>x.user_id===uid('userB')));
