@@ -1,0 +1,5 @@
+Contact: mailto:hola@instriq.org
+Expires: 2027-12-31T23:00:00.000Z
+Preferred-Languages: ca, es, en
+Canonical: https://instriq.org/.well-known/security.txt
+Policy: https://github.com/mikeyoshio/Instriq/security/policy
