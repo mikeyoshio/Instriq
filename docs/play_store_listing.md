@@ -1,4 +1,4 @@
-# Fitxa de Google Play — Instriq 1.6.0
+# Fitxa de Google Play — Instriq 1.7.0
 
 Paquet: `org.app.Instriq` · AAB: `build/app/outputs/bundle/release/app-release.aab`
 Categoria: Educació (o Medicina) · Contingut: tots els públics · Sense anuncis · Gratuïta.
@@ -32,14 +32,13 @@ TRABAJA EN EQUIPO
 
 En castellano, catalán e inglés. Proyecto de código abierto. Instriq es una herramienta educativa y de apoyo: sigue siempre el protocolo de tu centro.
 
-**Novedades de la versión 1.6.0:**
-• «Leído y entendido»: asigna lecturas a tu equipo y consulta quién las ha confirmado.
-• Planes de acogida para el personal nuevo.
-• Fecha de revisión en protocolos y técnicas, con aviso cuando toca.
-• Incidencias y registro de auditoría en PDF.
-• Opción para que apruebe siempre una segunda persona.
-• Nueva especialidad: Sanidad militar. 829 fichas.
-• Más seguridad, y corregidos errores al crear un centro, unirse a él y eliminar la cuenta.
+**Novedades de la versión 1.7.0:**
+• Preguntas de comprensión antes de confirmar una lectura.
+• Competencias validadas por persona, con informe en PDF.
+• El PDF original de tu centro dentro de cada protocolo.
+• Etiquetas QR para abrir la ficha de una bandeja.
+• Avisos de mantenimiento del instrumental.
+• Corregido: fallo al comparar versiones y datos que se perdían al editar un protocolo publicado.
 
 ---
 
@@ -69,14 +68,13 @@ TREBALLA EN EQUIP
 
 En català, castellà i anglès. Projecte de codi obert. Instriq és una eina educativa i de suport: segueix sempre el protocol del teu centre.
 
-**Novetats de la versió 1.6.0:**
-• «Llegit i entès»: assigna lectures al teu equip i consulta qui les ha confirmat.
-• Plans d'acollida per al personal nou.
-• Data de revisió a protocols i tècniques, amb avís quan toca.
-• Incidències i registre d'auditoria en PDF.
-• Opció perquè aprovi sempre una segona persona.
-• Nova especialitat: Sanitat militar. 829 fitxes.
-• Més seguretat, i corregits errors en crear un centre, unir-s'hi i eliminar el compte.
+**Novetats de la versió 1.7.0:**
+• Preguntes de comprensió abans de confirmar una lectura.
+• Competències validades per persona, amb informe en PDF.
+• El PDF original del teu centre dins de cada protocol.
+• Etiquetes QR per obrir la fitxa d'una safata.
+• Avisos de manteniment de l'instrumental.
+• Corregit: error en comparar versions i dades que es perdien en editar un protocol publicat.
 
 ---
 
@@ -106,11 +104,10 @@ WORK AS A TEAM
 
 In English, Spanish and Catalan. Open-source project. Instriq is an educational and support tool: always follow your hospital's protocol.
 
-**What's new in 1.6.0:**
-• "Read and understood": assign reading to your team and see who has confirmed it.
-• Onboarding plans for new staff.
-• Review dates for protocols and techniques, with a reminder when due.
-• Incidents and audit log as PDF.
-• Option to always require a second person to approve.
-• New specialty: Military medicine. 829 entries.
-• Stronger security, and fixed errors when creating or joining a centre and deleting your account.
+**What's new in 1.7.0:**
+• Comprehension questions before confirming a reading.
+• Signed-off competencies per person, with a PDF report.
+• Your hospital's original PDF inside each protocol.
+• QR labels that open a tray's page.
+• Instrument maintenance reminders.
+• Fixed: crash when comparing versions, and data lost when editing a published protocol.

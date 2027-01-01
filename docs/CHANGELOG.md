@@ -466,6 +466,14 @@ Amb això es tanquen les 6 propostes confirmades com a reals pel document de pro
   - Informe d'incidències en PDF, també les verificades, amb causa, acció i qui ho ha resolt i verificat. No diu qui ho va comunicar. El registre d'auditoria també s'exporta.
   - Opció per centre: qui escriu una versió no la pot aprovar, tampoc l'administració. S'aplica a protocols, safates, targetes, instrumental propi i esterilització.
   - Corregit: un PDF amb una taula de més d'una pàgina (p. ex. les lectures d'un equip gran) donava error, i no hi sortien «—», «€» ni les cometes tipogràfiques.
+- **1.7.0** (2027-01-01, pubspec 1.7.0+19, MSIX 1.7.0.0, `schema_v82_reading_questions.sql` i `schema_v83_originals_competencies_maintenance.sql`, pendents d'executar en aquesta data): formació i safates.
+  - Preguntes de comprensió: qui aprova n'hi pot posar a una lectura; cal encertar-les totes per confirmar. Les respostes correctes no surten del servidor i els errors no es guarden.
+  - Competències validades: qui aprova signa que una persona sap fer una tècnica o muntar una safata, amb caducitat opcional. Un canvi important demana tornar-la a validar. Informe en PDF.
+  - PDF original del centre dins d'un protocol o tècnica (només PDF, màx. 15 MB), lligat a cada versió.
+  - Etiquetes amb QR per a les safates: el codi obre la fitxa al navegador.
+  - Manteniment: Avui avisa 30 dies abans segons la fitxa tècnica, i «Fet» n'apunta la data a l'auditoria.
+  - Corregit: editar un protocol publicat en perdia consumibles, posició, anestèsia i sutures, i restaurar una versió, l'especialitat. Ho evita el servidor, també amb apps antigues.
+  - Corregit: «Comparar versions» fallava a Android i Windows si hi havia llistes (passos, instrumental…), i qui aprova no podia veure el contingut d'un document nou.
 - **Privacitat i contacte de seguretat** (2027-01-01). La política diu qui allotja cada part (web a Cloudflare, app web a Vercel), que l'app web baixa components de Google, que el progrés se sincronitza amb compte i que les còpies caduquen en 35 dies. Nous `SECURITY.md` i `/.well-known/security.txt`.
 - **1.5.2** (2026-12-29, pubspec 1.5.2+17, MSIX 1.5.2.0, `schema_v80_remove_veterinary.sql`, executat): fora Veterinària. Instriq és instrumental de cirurgia humana.
   - Retirades l'especialitat, el tipus de centre i 20 fitxes; el circuit de Bain passa a Anestesiologia, reescrit per a persones. 829 fitxes, 21 especialitats. Sanitat militar es manté.
