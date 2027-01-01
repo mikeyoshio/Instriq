@@ -13,6 +13,9 @@ do $$
 declare
   v_clave constant text := '';  -- <- aquí, 12 caracteres o más
   v_dias constant date[] := array[(now() at time zone 'Europe/Madrid')::date, date '2027-02-16'];
+  -- Los plazos cuentan desde la reunión, no desde el día en que se ejecuta:
+  -- se puede dejar preparado semanas antes y el día 16 no hay que tocar nada.
+  v_reunion constant date := greatest(current_date, v_dias[2]);
   -- Ids fijos: así el script solo puede tocar lo que creó él mismo.
   o constant uuid := 'de300000-0000-4000-8000-0000000000a0';
   jefa constant uuid := 'de300000-0000-4000-8000-000000000101';
@@ -134,8 +137,8 @@ begin
 
   -- Fechas de revisión: una caducada, una que toca pronto y una lejana.
   update group_documents set review_interval_months = 12, next_review_on = current_date - 6 where id = d_mue;
-  update group_documents set review_interval_months = 12, next_review_on = current_date + 20 where id = d_check;
-  update group_documents set review_interval_months = 24, next_review_on = current_date + 690 where id = d_rec;
+  update group_documents set review_interval_months = 12, next_review_on = v_reunion + 20 where id = d_check;
+  update group_documents set review_interval_months = 24, next_review_on = v_reunion + 690 where id = d_rec;
 
   -- Bandejas.
   insert into trays (organization_id, workspace_id, created_by) values (o, ws, p[3]) returning id into b_lap;
@@ -201,8 +204,8 @@ begin
 
   -- Lecturas: leído, pendiente y versión antigua.
   insert into reading_assignments (organization_id, workspace_id, ref_type, ref_id, team_id, due_date, assigned_by) values
-    (o, ws, 'group_document', d_check, t_enf, current_date + 14, jefa), (o, ws, 'group_document', d_check, t_anes, current_date + 14, jefa),
-    (o, ws, 'group_document', d_rec, t_enf, current_date + 7, jefa);
+    (o, ws, 'group_document', d_check, t_enf, v_reunion + 14, jefa), (o, ws, 'group_document', d_check, t_anes, v_reunion + 14, jefa),
+    (o, ws, 'group_document', d_rec, t_enf, v_reunion + 7, jefa);
   insert into reading_confirmations (organization_id, ref_type, ref_id, version_id, version_number, user_id, confirmed_at) values
     (o, 'group_document', d_check, d_check1, 1, p[1], now() - interval '85 days'), (o, 'group_document', d_check, d_check1, 1, p[2], now() - interval '84 days'),
     (o, 'group_document', d_check, d_check1, 1, p[4], now() - interval '80 days'), (o, 'group_document', d_check, d_check1, 1, p[5], now() - interval '79 days'),
@@ -217,7 +220,7 @@ begin
   insert into onboarding_plan_items (plan_id, ref_type, ref_id, position) values
     (plan, 'group_document', d_check, 0), (plan, 'group_document', d_rec, 1), (plan, 'group_document', d_mue, 2), (plan, 'tray', b_gen, 3);
   insert into onboarding_plan_assignments (plan_id, user_id, due_date, assigned_by, assigned_at) values
-    (plan, p[7], current_date + 21, jefa, now() - interval '2 days'), (plan, p[8], current_date + 14, jefa, now() - interval '6 days');
+    (plan, p[7], v_reunion + 21, jefa, now() - interval '2 days'), (plan, p[8], v_reunion + 14, jefa, now() - interval '6 days');
 end $$;
 
 -- Tiene que dar 10 personas, 4 documentos, 2 bandejas, 14 lecturas y 4 incidencias.
