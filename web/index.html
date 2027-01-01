@@ -77,5 +77,18 @@
     <span>Instriq</span>
   </div>
   <script src="flutter_bootstrap.js" async></script>
+  <script>
+    // Obrir la web sense connexió (veure sw.js). Quan ja es veu l'app, li
+    // passa la llista del que s'ha baixat perquè en desi una còpia.
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('flutter-first-frame', () => setTimeout(async () => {
+        try {
+          await navigator.serviceWorker.register('sw.js');
+          const { active } = await navigator.serviceWorker.ready;
+          active.postMessage({ save: performance.getEntriesByType('resource').map((r) => r.name) });
+        } catch (_) { /* navegació privada o navegador antic: funciona com sempre */ }
+      }, 2000));
+    }
+  </script>
 </body>
 </html>
