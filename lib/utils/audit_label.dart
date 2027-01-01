@@ -134,6 +134,12 @@ String auditActionLabel(AppLocalizations l10n, AuditEntry entry) {
       return l10n.auditActionReadingConfirmed;
     case 'reading_questions_changed':
       return l10n.auditActionReadingQuestionsChanged;
+    case 'competency_validated':
+      return l10n.auditActionCompetencyValidated;
+    case 'competency_revoked':
+      return l10n.auditActionCompetencyRevoked;
+    case 'maintenance_recorded':
+      return l10n.auditActionMaintenanceRecorded;
     case 'document_reviewed':
       return l10n.auditActionDocumentReviewed;
     case 'document_review_scheduled':
@@ -199,6 +205,6 @@ String? auditEntityDescription(AppLocalizations l10n, AuditEntry entry) {
       final level = metadata['new_level'] as String?;
       return level != null ? l10n.auditContributorLevelDescription(level) : null;
     default:
-      return null;
+      return metadata['title'] as String?;
   }
 }

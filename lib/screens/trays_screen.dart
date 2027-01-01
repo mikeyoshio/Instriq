@@ -7,6 +7,7 @@ import '../l10n/app_localizations.dart';
 import '../models/tray.dart';
 import '../models/workspace.dart';
 import '../models/workspace_role.dart';
+import '../services/pdf_export.dart';
 import '../services/specialty_service.dart';
 import '../services/tray_service.dart';
 import '../utils/fuzzy_match.dart';
@@ -106,8 +107,22 @@ class _TraysScreenState extends State<TraysScreen> {
         .toList();
 
     final canEdit = widget.myRole?.canEdit ?? false;
+    final labels = [
+      for (final t in trays)
+        if (t.publishedVersion != null) (id: t.id, name: t.publishedVersion!.name),
+    ];
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.traysTitle)),
+      appBar: AppBar(
+        title: Text(l10n.traysTitle),
+        actions: [
+          if (labels.isNotEmpty)
+            IconButton(
+              icon: const Icon(Icons.qr_code_2),
+              tooltip: l10n.trayQrLabelsAction,
+              onPressed: () => exportTrayLabelsPdf(trays: labels, workspaceName: widget.workspace.name),
+            ),
+        ],
+      ),
       floatingActionButton: canEdit
           ? FloatingActionButton.extended(
               onPressed: () async {

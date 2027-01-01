@@ -7,6 +7,7 @@ import '../screens/home_screen.dart';
 import '../screens/learn_hub_screen.dart';
 import '../screens/omnihub_screen.dart';
 import '../screens/team_screen.dart';
+import '../screens/tray_link_screen.dart';
 import 'app_shell.dart';
 
 /// `AppRoot` nunca exige login: la ruta inicial entra directo al shell, sin
@@ -34,13 +35,27 @@ GoRouter buildRouter(GlobalKey<NavigatorState> rootNavigatorKey) {
         path: '/invite/:token',
         builder: (context, state) => AcceptInvitationScreen(token: state.pathParameters['token']!),
       ),
+      // El que porten impreses les etiquetes QR (trayQrUrl): no es pot canviar.
+      GoRoute(
+        path: '/safata/:id',
+        redirect: (context, state) => '/inicio/safata/${state.pathParameters['id']}',
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => AppShell(navigationShell: navigationShell),
         branches: [
           StatefulShellBranch(
             navigatorKey: _homeBranchKey,
             routes: [
-              GoRoute(path: '/inicio', builder: (context, state) => const HomeScreen()),
+              GoRoute(
+                path: '/inicio',
+                builder: (context, state) => const HomeScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'safata/:id',
+                    builder: (context, state) => TrayLinkScreen(trayId: state.pathParameters['id']!),
+                  ),
+                ],
+              ),
             ],
           ),
           StatefulShellBranch(

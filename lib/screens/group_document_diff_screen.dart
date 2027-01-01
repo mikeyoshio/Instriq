@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../data/instruments_data.dart';
+import '../data/sutures_data.dart';
 import '../design_system/components/instriq_version_diff.dart';
 import '../l10n/app_localizations.dart';
 import '../models/group_document_version.dart';
 import '../services/locale_service.dart';
 import '../services/tray_service.dart';
+import '../widgets/document_attachment_tile.dart';
 
 /// Comparación campo a campo entre dos versiones: qué cambió, no un diff de
 /// texto letra a letra. Suficiente para que un aprobador entienda de un
@@ -41,6 +43,13 @@ class GroupDocumentDiffScreen extends StatelessWidget {
     return l10n.unknownIdLabel(id);
   }
 
+  String _resolveSutureName(String id, AppLocalizations l10n) {
+    for (final suture in kSutures) {
+      if (suture.id == id) return suture.name.forLanguageCode(LocaleService.instance.locale.value.languageCode);
+    }
+    return l10n.unknownIdLabel(id);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -48,6 +57,10 @@ class GroupDocumentDiffScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(l10n.versionRangeTitle(oldVersion.versionNumber, newVersion.versionNumber)),
       ),
+      // Qui aprova ha de poder obrir el PDF, no només veure'n el nom.
+      bottomNavigationBar: newVersion.attachmentPath == null
+          ? null
+          : SafeArea(child: DocumentAttachmentTile(path: newVersion.attachmentPath!, name: newVersion.attachmentName)),
       body: InstriqVersionDiff<GroupDocumentVersion>(
         older: oldVersion,
         newer: newVersion,
@@ -57,6 +70,9 @@ class GroupDocumentDiffScreen extends StatelessWidget {
           FieldDiffDescriptor.text(label: l10n.titleFieldLabel, valueOf: (v) => v.title),
           FieldDiffDescriptor.text(label: l10n.specialtyLabel, valueOf: (v) => v.specialty),
           FieldDiffDescriptor.text(label: l10n.descriptionLabel, valueOf: (v) => v.content),
+          FieldDiffDescriptor.text(label: l10n.attachmentTitle, valueOf: (v) => v.attachmentName),
+          FieldDiffDescriptor.text(label: l10n.patientPositioningLabel, valueOf: (v) => v.patientPositioning),
+          FieldDiffDescriptor.text(label: l10n.anesthesiaNotesLabel, valueOf: (v) => v.anesthesiaNotes),
         ],
         sets: [
           SetDiffDescriptor<GroupDocumentVersion, ProtocolStep>(
@@ -76,6 +92,19 @@ class GroupDocumentDiffScreen extends StatelessWidget {
             itemsOf: (v) => v.relatedTrayIds,
             keyOf: (id) => id,
             displayOf: (id) => _resolveTrayName(id, l10n),
+          ),
+          SetDiffDescriptor<GroupDocumentVersion, ConsumableItem>(
+            label: l10n.consumablesLabel,
+            itemsOf: (v) => v.consumables,
+            keyOf: (c) => c.name,
+            displayOf: (c) => [c.name, c.quantity, c.notes].where((s) => (s ?? '').isNotEmpty).join(' · '),
+            fingerprintOf: (c) => '${c.quantity}|${c.notes}',
+          ),
+          SetDiffDescriptor<GroupDocumentVersion, String>(
+            label: l10n.relatedSuturesLabel,
+            itemsOf: (v) => v.relatedSutureIds,
+            keyOf: (id) => id,
+            displayOf: (id) => _resolveSutureName(id, l10n),
           ),
         ],
       ),

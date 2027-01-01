@@ -575,6 +575,11 @@ class _TrayDetailScreenState extends State<TrayDetailScreen> {
                           icon: const Icon(Icons.history_edu_outlined),
                           tooltip: l10n.trayPreparationHistoryLabel,
                         ),
+                        IconButton(
+                          onPressed: () => exportTrayLabelsPdf(trays: [(id: _tray.id, name: published.name)]),
+                          icon: const Icon(Icons.qr_code_2),
+                          tooltip: l10n.trayQrLabelsAction,
+                        ),
                         if (canEdit)
                           IconButton(
                             onPressed: _duplicate,

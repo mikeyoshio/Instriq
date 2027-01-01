@@ -57,6 +57,17 @@ class SetDiffDescriptor<T, I> {
     required this.displayOf,
     this.fingerprintOf,
   });
+
+  // InstriqVersionDiff guarda los descriptores como SetDiffDescriptor<T, dynamic>.
+  // Leer desde allí un campo de tipo función (String Function(I)) lanza un
+  // TypeError en Android y Windows (la web compilada no lo comprueba), así que
+  // las llamadas pasan por aquí, donde I sí se conoce.
+  String _key(Object? item) => keyOf(item as I);
+  String _display(Object? item) => displayOf(item as I);
+  bool _changed(Object? a, Object? b) {
+    final fingerprint = fingerprintOf;
+    return fingerprint != null && fingerprint(a as I) != fingerprint(b as I);
+  }
 }
 
 /// Comparación campo a campo entre dos versiones de contenido (bandeja,
@@ -119,16 +130,13 @@ class InstriqVersionDiff<T> extends StatelessWidget {
   List<Widget> _buildSet(BuildContext context, SetDiffDescriptor<T, dynamic> set) {
     final oldItems = set.itemsOf(older);
     final newItems = set.itemsOf(newer);
-    final oldByKey = {for (final item in oldItems) set.keyOf(item): item};
-    final newByKey = {for (final item in newItems) set.keyOf(item): item};
+    final oldByKey = {for (final item in oldItems) set._key(item): item};
+    final newByKey = {for (final item in newItems) set._key(item): item};
 
     final addedKeys = newByKey.keys.where((k) => !oldByKey.containsKey(k)).toList();
     final removedKeys = oldByKey.keys.where((k) => !newByKey.containsKey(k)).toList();
     final commonKeys = oldByKey.keys.where((k) => newByKey.containsKey(k)).toList();
-    final fingerprintOf = set.fingerprintOf;
-    final modifiedKeys = fingerprintOf == null
-        ? const <String>[]
-        : commonKeys.where((k) => fingerprintOf(oldByKey[k]) != fingerprintOf(newByKey[k])).toList();
+    final modifiedKeys = commonKeys.where((k) => set._changed(oldByKey[k], newByKey[k])).toList();
 
     final noChanges = addedKeys.isEmpty && removedKeys.isEmpty && modifiedKeys.isEmpty;
     final neutralColor = Theme.of(context).colorScheme.onSurfaceVariant;
@@ -142,17 +150,17 @@ class InstriqVersionDiff<T> extends StatelessWidget {
         ...addedKeys.map((k) => _ChangeTile(
               icon: Icons.add,
               color: Colors.green,
-              text: set.displayOf(newByKey[k]),
+              text: set._display(newByKey[k]),
             )),
         ...removedKeys.map((k) => _ChangeTile(
               icon: Icons.remove,
               color: Colors.red,
-              text: set.displayOf(oldByKey[k]),
+              text: set._display(oldByKey[k]),
             )),
         ...modifiedKeys.map((k) => _ChangeTile(
               icon: Icons.edit,
               color: neutralColor,
-              text: modifiedLabelOf(set.displayOf(newByKey[k])),
+              text: modifiedLabelOf(set._display(newByKey[k])),
             )),
       ],
     ];

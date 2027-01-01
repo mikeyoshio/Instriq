@@ -1,3 +1,4 @@
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -19,6 +20,7 @@ import '../services/ocr_service.dart';
 import '../services/profile_service.dart';
 import '../services/specialty_service.dart';
 import '../services/tray_service.dart';
+import '../widgets/document_attachment_tile.dart';
 import '../widgets/catalog_picker_sheet.dart';
 import '../widgets/category_icon.dart';
 import '../widgets/suture_picker_sheet.dart';
@@ -60,6 +62,7 @@ class _GroupDocumentFormScreenState extends State<GroupDocumentFormScreen> {
   late List<String> _relatedInstrumentIds;
   late List<String> _relatedTrayIds;
   late List<ConsumableItem> _consumables;
+  bool _attaching = false;
   late final TextEditingController _positioningController;
   late final TextEditingController _anesthesiaController;
   late List<String> _relatedSutureIds;
@@ -434,6 +437,37 @@ class _GroupDocumentFormScreenState extends State<GroupDocumentFormScreen> {
     );
   }
 
+  /// El canvi d'adjunt es desa al moment, a part de la resta del formulari.
+  Future<void> _changeAttachment(Future<GroupDocumentVersion?> Function(GroupDocumentVersion draft) change) async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _attaching = true);
+    try {
+      // Primer el que hi ha escrit: la resposta del servidor substitueix _draft.
+      _autosave.cancelPending();
+      _draft = await GroupDocumentService.instance.saveDraft(_draftWithFormValues());
+      if (_draft!.pendingSync) throw StateError(l10n.attachmentNeedsConnection);
+      final updated = await change(_draft!);
+      if (updated != null) _draft = updated;
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e is StateError ? e.message : l10n.saveError(e.toString()))));
+    } finally {
+      if (mounted) setState(() => _attaching = false);
+    }
+  }
+
+  Future<void> _attachPdf() async {
+    final l10n = AppLocalizations.of(context)!;
+    final file = await openFile(acceptedTypeGroups: const [
+      XTypeGroup(label: 'PDF', extensions: ['pdf'], mimeTypes: ['application/pdf'], uniformTypeIdentifiers: ['com.adobe.pdf']),
+    ]);
+    if (file == null || !mounted) return;
+    await _changeAttachment((draft) async {
+      if (await file.length() > GroupDocumentService.maxAttachmentBytes) throw StateError(l10n.attachmentTooBig);
+      return GroupDocumentService.instance.attachPdf(draft.id, draft.documentId, file);
+    });
+  }
+
   Future<void> _saveDraft({bool andSubmit = false}) async {
     final l10n = AppLocalizations.of(context)!;
     if (_titleController.text.trim().isEmpty) {
@@ -543,6 +577,24 @@ class _GroupDocumentFormScreenState extends State<GroupDocumentFormScreen> {
               ),
               maxLines: 5,
             ),
+            const SizedBox(height: 20),
+            if (_attaching)
+              const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: LinearProgressIndicator())
+            else if (_draft!.attachmentPath != null)
+              DocumentAttachmentTile(
+                path: _draft!.attachmentPath!,
+                name: _draft!.attachmentName,
+                onRemove: () => _changeAttachment((d) => GroupDocumentService.instance.removeAttachment(d.id)),
+              )
+            else ...[
+              OutlinedButton.icon(
+                onPressed: _attachPdf,
+                icon: const Icon(Icons.attach_file),
+                label: Text(l10n.attachmentAdd),
+              ),
+              const SizedBox(height: 4),
+              Text(l10n.attachmentHint, style: Theme.of(context).textTheme.bodySmall),
+            ],
             const SizedBox(height: 20),
             Row(
               children: [
@@ -776,14 +828,14 @@ class _GroupDocumentFormScreenState extends State<GroupDocumentFormScreen> {
             ],
             const SizedBox(height: 24),
             FilledButton(
-              onPressed: _saving ? null : () => _saveDraft(andSubmit: true),
+              onPressed: _saving || _attaching ? null : () => _saveDraft(andSubmit: true),
               child: _saving
                   ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
                   : Text(l10n.submitForReview),
             ),
             const SizedBox(height: 8),
             OutlinedButton(
-              onPressed: _saving ? null : () => _saveDraft(),
+              onPressed: _saving || _attaching ? null : () => _saveDraft(),
               child: Text(l10n.saveAsDraft),
             ),
           ],

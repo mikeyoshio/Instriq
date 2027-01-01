@@ -11,6 +11,7 @@ import '../services/auth_service.dart';
 import '../services/profile_service.dart';
 import '../widgets/workspace_resolver.dart';
 import 'auth/hospital_connect_flow.dart';
+import 'competencies_screen.dart';
 import 'custom_instruments_screen.dart';
 import 'group_document_list_screen.dart';
 import 'group_network_screen.dart';
@@ -140,6 +141,8 @@ class _TeamScreenState extends State<TeamScreen> {
                   if (profile.isAdmin || profile.canApproveAnyWorkspace)
                     item(Icons.groups_outlined, l10n.homeTeamProgressTitle, null,
                         () => _push(const TeamProgressScreen())),
+                  item(Icons.verified_outlined, l10n.competenciesTitle, l10n.competenciesSubtitle,
+                      () => _push(const CompetenciesScreen())),
                   if (profile.isAdmin || profile.canApproveAnyWorkspace)
                     item(Icons.route_outlined, l10n.onboardingPlansTitle, l10n.onboardingPlansSubtitle,
                         () => _push(const OnboardingPlansScreen())),

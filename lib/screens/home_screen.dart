@@ -10,6 +10,7 @@ import '../design_system/components/instriq_section_header.dart';
 import '../design_system/tokens.dart';
 import '../l10n/app_localizations.dart';
 import '../models/favorite_entry.dart';
+import '../models/group_document.dart';
 import '../models/instrument_incident.dart';
 import '../models/surgical_slot.dart';
 import '../models/tray.dart';
@@ -21,6 +22,7 @@ import '../services/auth_service.dart';
 import '../services/favorites_service.dart';
 import '../services/group_document_service.dart';
 import '../services/instrument_incident_service.dart';
+import '../services/maintenance_service.dart';
 import '../services/profile_service.dart';
 import '../services/recent_activity_service.dart';
 import '../services/surgeon_service.dart';
@@ -51,7 +53,7 @@ import '../widgets/reading_panel.dart';
 /// modo de trabajo — mismo espíritu que `_modeSectionOrder` en
 /// lib/models/work_mode.dart, pero para las secciones del Home en vez de las
 /// de una ficha de instrumento.
-enum HomeSectionKey { radar, pendingReading, documentsToReview, startHere, pendingApproval, openIncidents, traysToPrepare, teamProgress, recent, favorites }
+enum HomeSectionKey { radar, pendingReading, documentsToReview, maintenanceDue, startHere, pendingApproval, openIncidents, traysToPrepare, teamProgress, recent, favorites }
 
 // 2.0-beta: sense Dreceres (el seu contingut viu a Cercar, El meu equip i
 // Aprèn). Revisió pendent i incidències obertes surten només si n'hi ha.
@@ -125,6 +127,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<List<InstrumentIncident>>? _openIncidentsFuture;
   Future<List<PendingReading>>? _pendingReadingsFuture;
   Future<List<({String id, String title, DateTime nextReviewOn})>>? _toReviewFuture;
+  Future<List<MaintenanceDue>>? _maintenanceFuture;
 
   (int, int)? _learningPathProgress;
   List<SurgicalSlot> _radarSlots = const [];
@@ -165,6 +168,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _openIncidentsFuture = null;
     _pendingReadingsFuture = null;
     _toReviewFuture = null;
+    _maintenanceFuture = null;
     _loadGroupContent();
     _loadRecentAndFavorites();
     _loadLearningPathProgress();
@@ -400,6 +404,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _openIncidentsFuture = null;
     _pendingReadingsFuture = null;
     _toReviewFuture = null;
+    _maintenanceFuture = null;
     await Future.wait([_loadGroupContent(), _loadRecentAndFavorites()]);
     if (mounted) setState(() {});
   }
@@ -560,6 +565,7 @@ class _HomeScreenState extends State<HomeScreen> {
       HomeSectionKey.radar,
       HomeSectionKey.pendingReading,
       HomeSectionKey.documentsToReview,
+      HomeSectionKey.maintenanceDue,
       ..._sectionOrderForMode(mode),
     ];
     final sections = <Widget>[];
@@ -568,6 +574,7 @@ class _HomeScreenState extends State<HomeScreen> {
         HomeSectionKey.radar => _buildRadarSection(context, l10n),
         HomeSectionKey.pendingReading => _buildPendingReadingSection(context, l10n),
         HomeSectionKey.documentsToReview => _buildDocumentsToReviewSection(context, l10n),
+        HomeSectionKey.maintenanceDue => _buildMaintenanceDueSection(context, l10n),
         HomeSectionKey.startHere => _buildStartHereSection(context, l10n),
         HomeSectionKey.pendingApproval => _buildPendingApprovalSection(context, l10n),
         HomeSectionKey.openIncidents => _buildOpenIncidentsSection(context, l10n),
@@ -701,6 +708,66 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       },
     );
+  }
+
+  /// Instrumental amb el manteniment endarrerit o a menys de 30 dies
+  /// (schema_v83). El servidor només en torna a qui pot editar.
+  Widget? _buildMaintenanceDueSection(BuildContext context, AppLocalizations l10n) {
+    if (!ProfileService.instance.hasHospital) return null;
+    _maintenanceFuture ??= MaintenanceService.instance.fetchDue().catchError((_) => <MaintenanceDue>[]);
+    return FutureBuilder<List<MaintenanceDue>>(
+      future: _maintenanceFuture,
+      builder: (context, snapshot) {
+        final items = snapshot.data ?? const <MaintenanceDue>[];
+        if (items.isEmpty) return const SizedBox.shrink();
+        final now = DateTime.now();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            InstriqSectionHeader(l10n.homeMaintenanceTitle(items.length)),
+            const SizedBox(height: InstriqSpacing.md),
+            for (final item in items) ...[
+              InstriqListItem(
+                icon: Icons.build_outlined,
+                title: item.instrument.title,
+                subtitle: () {
+                  final date = MaterialLocalizations.of(context).formatShortDate(item.dueOn);
+                  return isReviewOverdue(item.dueOn, now) ? l10n.maintenanceOverdueOn(date) : l10n.readingDueBy(date);
+                }(),
+                trailing: TextButton(onPressed: () => _recordMaintenance(item), child: Text(l10n.maintenanceDone)),
+                onTap: () async {
+                  await navigateToResolvedRef(context, item.instrument);
+                  if (mounted) setState(() => _maintenanceFuture = null);
+                },
+              ),
+              const SizedBox(height: InstriqSpacing.sm),
+            ],
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _recordMaintenance(MaintenanceDue item) async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: Text(l10n.maintenanceDoneConfirm(item.instrument.title)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.maintenanceDone)),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await MaintenanceService.instance.recordDone(item.infoId);
+      if (mounted) setState(() => _maintenanceFuture = null);
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.saveError(e.toString()))));
+    }
   }
 
   /// Incidències obertes de l'organització (abans a Activitat): només si

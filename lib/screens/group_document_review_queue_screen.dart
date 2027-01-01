@@ -103,11 +103,12 @@ class _DocumentReviewQueueState extends State<_DocumentReviewQueue> {
       final document =
           await GroupDocumentService.instance.fetchDocument(version.documentId);
       final published = document.publishedVersion;
-      if (published == null || !mounted) return;
+      if (!mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) => GroupDocumentDiffScreen(
-              oldVersion: published, newVersion: version),
+              oldVersion: published ?? GroupDocumentVersion(
+                  id: '', documentId: version.documentId, versionNumber: 0, status: version.status, title: ''), newVersion: version),
         ),
       );
     } catch (e) {
@@ -188,13 +189,13 @@ class _TrayReviewQueueState extends State<_TrayReviewQueue> {
     try {
       final tray = await TrayService.instance.fetchTray(version.trayId);
       final published = tray.publishedVersion;
-      if (published == null || !mounted) return;
+      if (!mounted) return;
       final customInstruments = await _customInstrumentsFor(tray.workspaceId);
       if (!mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) => TrayDiffScreen(
-            oldVersion: published,
+            oldVersion: published ?? TrayVersion(id: '', trayId: version.trayId, versionNumber: 0, status: version.status, name: ''),
             newVersion: version,
             customInstruments: customInstruments,
           ),
@@ -272,11 +273,12 @@ class _PreferenceCardReviewQueueState
       final card =
           await PreferenceCardService.instance.fetchCard(version.cardId);
       final published = card.publishedVersion;
-      if (published == null || !mounted) return;
+      if (!mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) => PreferenceCardDiffScreen(
-            oldVersion: published,
+            oldVersion: published ?? PreferenceCardVersion(
+                id: '', cardId: version.cardId, versionNumber: 0, status: version.status, procedureName: ''),
             newVersion: version,
             surgeons: SurgeonService.instance.surgeons,
           ),
@@ -446,10 +448,11 @@ class _TechnicalInfoReviewQueueState extends State<_TechnicalInfoReviewQueue> {
     try {
       final info = await fetchTechnicalInfoWithPublished(version.infoId);
       final published = info.publishedVersion;
-      if (published == null || !mounted) return;
+      if (!mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (_) => TechnicalInfoDiffScreen(oldVersion: published, newVersion: version),
+          builder: (_) => TechnicalInfoDiffScreen(oldVersion: published ?? InstrumentTechnicalInfoVersion(
+                  id: '', infoId: version.infoId, versionNumber: 0, status: version.status), newVersion: version),
         ),
       );
     } catch (e) {
@@ -514,10 +517,11 @@ class _CustomInstrumentReviewQueueState extends State<_CustomInstrumentReviewQue
     try {
       final instrument = await CustomInstrumentService.instance.fetchById(version.customInstrumentId);
       final published = instrument.publishedVersion;
-      if (published == null || !mounted) return;
+      if (!mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (_) => CustomInstrumentDiffScreen(oldVersion: published, newVersion: version),
+          builder: (_) => CustomInstrumentDiffScreen(oldVersion: published ?? CustomInstrumentVersion(
+                  id: '', customInstrumentId: version.customInstrumentId, versionNumber: 0, status: version.status, name: ''), newVersion: version),
         ),
       );
     } catch (e) {

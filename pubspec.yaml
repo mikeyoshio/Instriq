@@ -87,6 +87,8 @@ dependencies:
   # forzar la descarga a disco de fotos sin pasar por ningún widget
   # (precarga para "Descarrega per a ús sense connexió").
   flutter_cache_manager: ^3.4.5
+  file_selector: ^1.1.0
+  uuid: ^4.7.0
 
 dev_dependencies:
   flutter_test:

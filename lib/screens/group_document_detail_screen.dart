@@ -49,6 +49,7 @@ import 'specialty_detail_screen.dart';
 import 'suture_detail_screen.dart';
 import 'tag_detail_screen.dart';
 import 'tray_detail_screen.dart';
+import '../widgets/document_attachment_tile.dart';
 import '../widgets/document_review_panel.dart';
 import '../widgets/reading_panel.dart';
 
@@ -588,6 +589,10 @@ class _GroupDocumentDetailScreenState extends State<GroupDocumentDetailScreen> {
                         ))
                     .toList(),
               ),
+              const SizedBox(height: 16),
+            ],
+            if (published.attachmentPath != null) ...[
+              DocumentAttachmentTile(path: published.attachmentPath!, name: published.attachmentName),
               const SizedBox(height: 16),
             ],
             if (published.content != null) ...[

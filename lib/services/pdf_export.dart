@@ -5,12 +5,14 @@ import 'package:printing/printing.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/audit_entry.dart';
+import '../models/competency.dart';
 import '../models/custom_instrument.dart';
 import '../models/group_document_version.dart';
 import '../models/instrument_incident.dart';
 import '../models/preference_card.dart';
 import '../models/tray.dart';
 import '../models/reading.dart';
+import 'supabase_config.dart';
 import '../utils/audit_label.dart';
 import '../widgets/instrument_incident_label.dart';
 
@@ -371,6 +373,112 @@ Future<void> exportIncidentReportPdf({
       ],
     ],
   );
+}
+
+String competencyDetail(AppLocalizations l10n, Competency c, String Function(DateTime) date) => [
+      switch (c.state) {
+        CompetencyState.ok => null,
+        CompetencyState.expired => l10n.competencyExpired,
+        CompetencyState.outdated => l10n.competencyOutdated,
+      },
+      l10n.competencyValidatedBy(date(c.validatedAt), c.validatedByName ?? l10n.deletedUserLabel, c.versionNumber),
+      if (c.validUntil != null) l10n.competencyValidUntil(date(c.validUntil!)),
+    ].nonNulls.join(' · ');
+
+/// Registre intern de competències d'una persona. Diu explícitament que no és
+/// un títol oficial.
+Future<void> exportCompetenciesPdf({
+  required String personName,
+  required String? organizationName,
+  required List<Competency> items,
+  required AppLocalizations l10n,
+}) {
+  return _layoutAndPrint(
+    title: personName.isEmpty ? '—' : personName,
+    specialtyLabel: [l10n.competenciesTitle, ?organizationName].join(' · '),
+    l10n: l10n,
+    observations: l10n.competencyReportNote,
+    body: [
+      pw.Table(
+        border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
+        columnWidths: const {0: pw.FlexColumnWidth(2), 1: pw.FlexColumnWidth(3)},
+        children: [
+          pw.TableRow(
+            repeat: true,
+            decoration: const pw.BoxDecoration(color: PdfColors.grey200),
+            children: [_cell(l10n.competencyWhat, bold: true), _cell(l10n.readingReportState, bold: true)],
+          ),
+          for (final c in items) pw.TableRow(children: [_cell(c.title), _cell(competencyDetail(l10n, c, _formatDate))]),
+        ],
+      ),
+    ],
+  );
+}
+
+/// El que porta el codi QR. Ha de coincidir amb la ruta `/safata/:id` del
+/// router i no es pot canviar: està imprès i enganxat a les caixes.
+String trayQrUrl(String trayId) => '$appBaseUrl/#/safata/$trayId';
+
+/// Etiquetes per retallar i enganxar a les caixes: dues columnes en un A4.
+Future<void> exportTrayLabelsPdf({
+  required List<({String id, String name})> trays,
+  String? workspaceName,
+}) async {
+  final inter = pw.Font.ttf(await rootBundle.load('assets/fonts/Inter.ttf'));
+  final doc = pw.Document(theme: pw.ThemeData.withFont(fontFallback: [inter]));
+  const mm = PdfPageFormat.mm;
+  doc.addPage(
+    pw.MultiPage(
+      pageFormat: PdfPageFormat.a4,
+      margin: const pw.EdgeInsets.all(12 * mm),
+      build: (_) => [
+        pw.Wrap(
+          spacing: 4 * mm,
+          runSpacing: 4 * mm,
+          children: [
+            for (final t in trays)
+              pw.Container(
+                width: 90 * mm,
+                height: 40 * mm,
+                padding: const pw.EdgeInsets.all(4 * mm),
+                decoration: pw.BoxDecoration(border: pw.Border.all(color: PdfColors.grey500, width: 0.5)),
+                child: pw.Row(
+                  children: [
+                    pw.BarcodeWidget(
+                      // Nivell Q: es llegeix encara que l'etiqueta es gasti.
+                      barcode: pw.Barcode.qrCode(errorCorrectLevel: pw.BarcodeQRCorrectionLevel.quartile),
+                      data: trayQrUrl(t.id),
+                      width: 32 * mm,
+                      height: 32 * mm,
+                    ),
+                    pw.SizedBox(width: 4 * mm),
+                    pw.Expanded(
+                      child: pw.Column(
+                        mainAxisAlignment: pw.MainAxisAlignment.center,
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Text(
+                            t.name,
+                            maxLines: 4,
+                            overflow: pw.TextOverflow.clip,
+                            style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold),
+                          ),
+                          if (workspaceName != null)
+                            pw.Text(workspaceName, maxLines: 1, style: const pw.TextStyle(fontSize: 9)),
+                          pw.SizedBox(height: 4),
+                          pw.Text('Instriq', style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ],
+    ),
+  );
+  await Printing.layoutPdf(onLayout: (_) => doc.save());
 }
 
 /// El registro de auditoría que se ve en pantalla. Con las fechas de la

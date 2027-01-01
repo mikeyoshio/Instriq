@@ -1,4 +1,6 @@
+import 'package:file_selector/file_selector.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
 
 import '../models/group_document.dart';
 import '../models/group_document_version.dart';
@@ -225,6 +227,12 @@ class GroupDocumentService {
           'steps': published.steps.map((s) => s.toJson()).toList(),
           'related_instrument_ids': published.relatedInstrumentIds,
           'related_tray_ids': published.relatedTrayIds,
+          // Faltaven: en editar un document publicat es perdien. El PDF el
+          // copia el servidor (schema_v83).
+          'consumables': published.consumables.map((c) => c.toJson()).toList(),
+          'patient_positioning': published.patientPositioning,
+          'anesthesia_notes': published.anesthesiaNotes,
+          'related_suture_ids': published.relatedSutureIds,
           'author_id': userId,
           'based_on_version_id': published.id,
         })
@@ -262,6 +270,38 @@ class GroupDocumentService {
       return SyncQueueService.instance.queueSaveDraft(version);
     }
   }
+
+  static const _filesBucket = 'document-files';
+
+  /// Igual que el límit del bucket (schema_v83).
+  static const maxAttachmentBytes = 15 * 1024 * 1024;
+
+  /// Puja el PDF original i l'enllaça a l'esborrany [versionId]. El fitxer
+  /// d'abans, si n'hi havia, es conserva: una altra versió el pot fer servir.
+  Future<GroupDocumentVersion> attachPdf(String versionId, String documentId, XFile file) async {
+    final document = await _client.from('group_documents').select('organization_id, workspace_id').eq('id', documentId).single();
+    final path = '${document['organization_id']}/${document['workspace_id']}/$documentId/${const Uuid().v4()}.pdf';
+    await _client.storage
+        .from(_filesBucket)
+        .uploadBinary(path, await file.readAsBytes(), fileOptions: const FileOptions(contentType: 'application/pdf'));
+    final name = file.name.trim();
+    return _setAttachment(versionId, path, name.length > 200 ? name.substring(name.length - 200) : name);
+  }
+
+  Future<GroupDocumentVersion> removeAttachment(String versionId) => _setAttachment(versionId, null, null);
+
+  Future<GroupDocumentVersion> _setAttachment(String versionId, String? path, String? name) async {
+    final row = await _client
+        .from('group_document_versions')
+        .update({'attachment_path': path, 'attachment_name': name})
+        .eq('id', versionId)
+        .select()
+        .single();
+    return GroupDocumentVersion.fromRow(row);
+  }
+
+  /// Enllaç temporal (una hora) per obrir el PDF.
+  Future<String> attachmentUrl(String path) => _client.storage.from(_filesBucket).createSignedUrl(path, 3600);
 
   Future<void> submitForReview(String versionId) async {
     if (!ConnectivityService.instance.isOnline.value || SyncQueueService.instance.isPendingLocalId(versionId)) {

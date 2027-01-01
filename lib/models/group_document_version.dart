@@ -146,6 +146,11 @@ class GroupDocumentVersion {
   final DateTime? clinicallyReviewedAt;
   final String? clinicalReviewNotes;
 
+  /// PDF original a Storage (schema_v83). No va en [toRow]: es canvia amb
+  /// `GroupDocumentService.attachPdf`/`removeAttachment`.
+  final String? attachmentPath;
+  final String? attachmentName;
+
   /// true si esta versión solo existe localmente todavía: se creó/editó sin
   /// conexión y está esperando en [SyncQueueService] a subirse. No se envía
   /// nunca al servidor (no aparece en [toRow]) — es puramente informativo
@@ -178,6 +183,8 @@ class GroupDocumentVersion {
     this.clinicallyReviewedBy,
     this.clinicallyReviewedAt,
     this.clinicalReviewNotes,
+    this.attachmentPath,
+    this.attachmentName,
     this.pendingSync = false,
   });
 
@@ -240,6 +247,8 @@ class GroupDocumentVersion {
       approvedBy: approvedBy,
       approvedAt: approvedAt,
       createdAt: createdAt,
+      attachmentPath: attachmentPath,
+      attachmentName: attachmentName,
       pendingSync: pendingSync ?? this.pendingSync,
     );
   }
@@ -278,6 +287,8 @@ class GroupDocumentVersion {
       clinicallyReviewedAt:
           row['clinically_reviewed_at'] != null ? DateTime.tryParse(row['clinically_reviewed_at'] as String) : null,
       clinicalReviewNotes: row['clinical_review_notes'] as String?,
+      attachmentPath: row['attachment_path'] as String?,
+      attachmentName: row['attachment_name'] as String?,
       pendingSync: row['pending_sync'] as bool? ?? false,
     );
   }
@@ -307,6 +318,8 @@ class GroupDocumentVersion {
         'approved_by': approvedBy,
         'approved_at': approvedAt?.toIso8601String(),
         'created_at': createdAt?.toIso8601String(),
+        'attachment_path': attachmentPath,
+        'attachment_name': attachmentName,
         'pending_sync': pendingSync,
       };
 }
