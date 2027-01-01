@@ -128,6 +128,12 @@ String auditActionLabel(AppLocalizations l10n, AuditEntry entry) {
       return l10n.auditActionSurgicalSlotCancelled;
     case 'surgical_agenda_ics_token_regenerated':
       return l10n.auditActionSurgicalAgendaIcsTokenRegenerated;
+    case 'reading_assigned':
+      return l10n.auditActionReadingAssigned;
+    case 'reading_confirmed':
+      return l10n.auditActionReadingConfirmed;
+    case 'reading_questions_changed':
+      return l10n.auditActionReadingQuestionsChanged;
     case 'document_reviewed':
       return l10n.auditActionDocumentReviewed;
     case 'document_review_scheduled':

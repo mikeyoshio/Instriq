@@ -11,6 +11,8 @@ import '../services/preference_card_service.dart';
 import '../services/reading_service.dart';
 import '../services/tray_service.dart';
 import '../services/workspace_service.dart';
+import '../screens/reading_questions_screen.dart';
+import '../screens/reading_quiz_screen.dart';
 import '../screens/reading_status_screen.dart';
 
 /// "Llegit i entès" a la fitxa d'una tècnica/protocol, safata o targeta
@@ -59,9 +61,20 @@ class _ReadingPanelState extends State<ReadingPanel> {
   Future<void> _confirm() async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    Future<void> confirm([List<int>? answers]) => ReadingService.instance
+        .confirm(widget.refType, widget.refId, _state?.publishedVersion, answers: answers);
     setState(() => _saving = true);
     try {
-      await ReadingService.instance.confirm(widget.refType, widget.refId, _state?.publishedVersion);
+      final questions = await ReadingService.instance.fetchQuiz(widget.refType, widget.refId);
+      if (questions.isEmpty) {
+        await confirm();
+      } else {
+        final done = await navigator.push<bool>(
+          MaterialPageRoute(builder: (_) => ReadingQuizScreen(questions: questions, onSubmit: confirm)),
+        );
+        if (done != true) return;
+      }
       messenger.showSnackBar(SnackBar(content: Text(l10n.readingConfirmedSnackbar)));
       await _load();
     } catch (e) {
@@ -103,6 +116,13 @@ class _ReadingPanelState extends State<ReadingPanel> {
                     title: widget.title,
                     versionNumber: _state?.publishedVersion,
                   ),
+                )),
+              ),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.quiz_outlined, size: 18),
+                label: Text(l10n.readingQuestionsTitle),
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => ReadingQuestionsScreen(refType: widget.refType, refId: widget.refId),
                 )),
               ),
             ],

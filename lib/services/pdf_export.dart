@@ -284,7 +284,7 @@ Future<void> exportReadingReportPdf({
             pw.TableRow(children: [
               _cell(r.displayName.isEmpty ? '—' : r.displayName),
               _cell(r.via ?? '—'),
-              _cell(state(r)),
+              _cell([state(r), if (r.quizTotal != null) l10n.readingQuizPassed(r.quizTotal!)].join(' · ')),
               _cell(r.confirmedAt == null ? '—' : _formatDate(r.confirmedAt!)),
             ]),
         ],

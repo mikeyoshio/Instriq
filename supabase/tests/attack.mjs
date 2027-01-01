@@ -127,6 +127,38 @@ const own5=await as('apprA',`select * from create_sterilization_method('catalog'
 await must('adminA',`select set_require_second_approver(false)`);
 }
 
+if((await sys(`select to_regclass('public.reading_questions') is not null ok`))[0].ok){
+console.log('\n3c. Preguntas de comprensión (v82)');
+const Q=[{question:' ¿Quién cuenta? ',options:['Nadie','Dos personas'],correct:1},{question:'¿Cuándo?',options:['Antes','Al cerrar','Nunca'],correct:0}];
+const setQ=(who,q,id=docQ.document_id)=>as(who,`select set_reading_questions('group_document',$1,$2)`,[id,JSON.stringify(q)]);
+const conf=(who,a)=>as(who,`select confirm_reading('group_document',$1,null,$2)`,[docQ.document_id,a]);
+const docQ=await newDoc(W);
+for(const n of ['editA','readA','adminB']){ r=await setQ(n,Q); t(n+' no escribe preguntas',!!r.err,r.err||''); }
+const q0=Q[0]; for(const [n,q] of [['no es lista',{}],['6 preguntas',Array(6).fill(q0)],['sin texto',[{...q0,question:'  '}]],['1 respuesta',[{...q0,options:['a'],correct:0}]],['5 respuestas',[{...q0,options:['a','b','c','d','e']}]],['respuesta vacía',[{...q0,options:['a',' ']}]],['correcta fuera de rango',[{...q0,correct:2}]],['correcta negativa',[{...q0,correct:-1}]],['sin correcta',[{question:'x',options:['a','b']}]],['opción que no es texto',[{...q0,options:['a',null]}]]]){ r=await setQ('apprA',q); t('rechaza: '+n,!!r.err&&!/null value|cannot/.test(r.err),r.err||''); }
+r=await setQ('apprA',Q); t('quien aprueba SI las escribe',!r.err,r.err||'');
+for(const n of ['readA','apprA','adminA','adminB']){ r=await as(n,`select * from reading_questions`); t(n+' no lee la tabla con las respuestas',!!r.err||r.rows.length===0,r.err||''); }
+r=await as('readA',`select reading_quiz('group_document',$1) q`,[docQ.document_id]); t('el lector ve preguntas y opciones, sin la correcta',r.rows[0]?.q.length===2&&r.rows[0].q[0].question==='¿Quién cuenta?'&&!JSON.stringify(r.rows[0].q).includes('correct'),r.err||'');
+for(const n of ['readA','editA','adminB']){ r=await as(n,`select reading_questions_for_edit('group_document',$1)`,[docQ.document_id]); t(n+' no ve las respuestas',!!r.err,r.err||''); }
+for(const n of ['adminB',null]){ r=await as(n,`select reading_quiz('group_document',$1)`,[docQ.document_id]); t((n||'un anónimo')+' no ve las preguntas',!!r.err,r.err||''); }
+r=await as('mfaA',`select reading_quiz('group_document',$1)`,[docQ.document_id]); t('un miembro sin MFA configurado SI ve las preguntas',!r.err,r.err||'');
+const nConf=async()=>(await sys(`select count(*)::int c from reading_confirmations where ref_id=$1`,[docQ.document_id]))[0].c;
+r=await as('readA',`select confirm_reading('group_document',$1)`,[docQ.document_id]); t('una app antigua recibe un aviso claro',/Actualitza Instriq/.test(r.err||''),r.err||'');
+for(const a of [[1],[1,0,0],[],[0,0],[1,null],[null,null],[1,9]]){ r=await conf('readA',a); t('respuestas '+JSON.stringify(a)+' no confirman',!!r.err,r.err||''); }
+r=await as('readA',`select confirm_reading('group_document',$1,null,'[5:6]={1,0}'::int[])`,[docQ.document_id]); t('un vector con otros índices no rompe nada',!r.err,r.err||'');
+await sys(`delete from reading_confirmations where ref_id=$1`,[docQ.document_id]);
+t('los fallos no dejan rastro en la auditoría',(await sys(`select count(*)::int c from audit_log where action='reading_confirmed' and entity_id=$1`,[docQ.document_id]))[0].c===1&&await nConf()===0);
+r=await conf('readA',[1,0]); t('todo correcto SI confirma y guarda cuántas',!r.err&&(await sys(`select quiz_total q from reading_confirmations where ref_id=$1`,[docQ.document_id]))[0]?.q===2,r.err||'');
+r=await as('readA',`update reading_confirmations set quiz_total=99 where ref_id=$1`,[docQ.document_id]); t('nadie se pone la nota a mano',(await sys(`select quiz_total q from reading_confirmations where ref_id=$1`,[docQ.document_id]))[0].q===2,r.err||'');
+await must('apprA',`select assign_reading('group_document',$1,$2,$3)`,[docQ.document_id,[],[uid('readA')]]);
+r=await as('apprA',`select * from reading_status('group_document',$1)`,[docQ.document_id]); t('la supervisión lo ve',r.rows[0]?.quiz_total===2,r.err||'');
+r=await as('readA',`select * from reading_status('group_document',$1)`,[docQ.document_id]); t('... y el lector no ve la lista',!!r.err);
+t('las preguntas no van a la auditoría',!JSON.stringify(await sys(`select metadata from audit_log where action='reading_questions_changed'`)).includes('cuenta'));
+r=await as('readA',`select export_my_account_data() d`); t('la exportación RGPD incluye el resultado',r.rows[0]?.d.reading_confirmations.some(x=>x.quiz_total===2),r.err||'');
+r=await setQ('apprA',[]); t('quitar las preguntas',!r.err&&(await sys(`select count(*)::int c from reading_questions`))[0].c===0,r.err||'');
+r=await as('editA',`select confirm_reading('group_document',$1)`,[docQ.document_id]); t('... y vuelve a confirmarse sin responder',!r.err&&await nConf()===2,r.err||'');
+await sys(`delete from reading_confirmations where ref_id=$1`,[docQ.document_id]);
+}
+
 console.log('\n4. Personas y cuentas');
 await must('adminA',`insert into team_members(team_id,user_id) values($1,$2)`,[teamA,uid('userB')]).catch(()=>{});
 r=await as('apprA',`select * from reading_status('group_document',$1)`,[doc.document_id]); t('añadir a mano a alguien de otro centro no revela su nombre',!r.rows.some(x=>x.user_id===uid('userB')));

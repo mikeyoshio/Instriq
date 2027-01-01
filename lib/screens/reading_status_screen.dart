@@ -116,6 +116,7 @@ class _ReadingStatusScreenState extends State<ReadingStatusScreen> {
                             ReadingState.outdated => l10n.readingStateOutdated(r.confirmedVersion ?? 0),
                             ReadingState.pending => l10n.readingStatePending,
                           },
+                          if (r.quizTotal != null) l10n.readingQuizPassed(r.quizTotal!),
                           if (r.via != null && r.via != '—') r.via!,
                           if (r.dueDate != null && r.state != ReadingState.ok)
                             l10n.readingDueBy(dates.formatShortDate(r.dueDate!)),

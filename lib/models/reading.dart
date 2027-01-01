@@ -20,6 +20,36 @@ ReadingState _stateFrom(String? value) => switch (value) {
 
 DateTime? _date(Object? v) => v == null ? null : DateTime.tryParse(v as String)?.toLocal();
 
+/// Pregunta de comprensió (schema_v82). [correct] és null per a qui llegeix:
+/// el servidor no li envia.
+class ReadingQuestion {
+  final String question;
+  final List<String> options;
+  final int? correct;
+
+  const ReadingQuestion({required this.question, required this.options, this.correct});
+
+  factory ReadingQuestion.fromJson(Map<String, dynamic> j) => ReadingQuestion(
+        question: j['question'] as String,
+        options: (j['options'] as List).cast<String>(),
+        correct: j['correct'] as int?,
+      );
+
+  Map<String, dynamic> toJson() => {'question': question, 'options': options, 'correct': correct};
+}
+
+/// El servidor no ha confirmat la lectura: [questions] són les incorrectes,
+/// des de 0.
+class ReadingQuizWrong implements Exception {
+  final Set<int> questions;
+
+  const ReadingQuizWrong(this.questions);
+
+  /// De `detail`, que les compta des d'1: «1,3».
+  factory ReadingQuizWrong.fromDetail(Object? detail) =>
+      ReadingQuizWrong({for (final m in RegExp(r'\d+').allMatches('$detail')) int.parse(m[0]!) - 1});
+}
+
 class PendingReading {
   final String refType;
   final String refId;
@@ -85,6 +115,9 @@ class ReadingStatusRow {
   final DateTime? confirmedAt;
   final ReadingState state;
 
+  /// Preguntes de comprensió encertades en confirmar; null si no n'hi havia.
+  final int? quizTotal;
+
   const ReadingStatusRow({
     required this.userId,
     required this.displayName,
@@ -93,6 +126,7 @@ class ReadingStatusRow {
     this.confirmedVersion,
     this.confirmedAt,
     required this.state,
+    this.quizTotal,
   });
 
   factory ReadingStatusRow.fromRow(Map<String, dynamic> r) => ReadingStatusRow(
@@ -103,6 +137,7 @@ class ReadingStatusRow {
         confirmedVersion: r['confirmed_version'] as int?,
         confirmedAt: _date(r['confirmed_at']),
         state: _stateFrom(r['state'] as String?),
+        quizTotal: r['quiz_total'] as int?,
       );
 }
 

@@ -23,11 +23,45 @@ class ReadingService {
 
   /// [version]: la que tenia davant qui confirma. Si mentrestant se n'ha
   /// publicat una altra, el servidor ho refusa (schema_v78).
-  Future<void> confirm(String refType, String refId, int? version) => _client.rpc('confirm_reading', params: {
+  /// [answers]: només si té preguntes (schema_v82); si n'hi ha d'incorrectes,
+  /// llença [ReadingQuizWrong] i no queda res registrat.
+  Future<void> confirm(String refType, String refId, int? version, {List<int>? answers}) async {
+    try {
+      await _client.rpc('confirm_reading', params: {
         'p_ref_type': refType,
         'p_ref_id': refId,
         'p_expected_version': version,
+        'p_answers': ?answers,
       });
+    } on PostgrestException catch (e) {
+      if (e.code == 'IQ002') throw ReadingQuizWrong.fromDetail(e.details);
+      rethrow;
+    }
+  }
+
+  /// Les preguntes per a qui llegeix, sense la resposta. Buit si no en té.
+  Future<List<ReadingQuestion>> fetchQuiz(String refType, String refId) async {
+    try {
+      return _questions(await _client.rpc('reading_quiz', params: {'p_ref_type': refType, 'p_ref_id': refId}));
+    } on PostgrestException catch (e) {
+      if (e.code == 'PGRST202') return const []; // sense schema_v82 encara
+      rethrow;
+    }
+  }
+
+  Future<List<ReadingQuestion>> fetchQuestionsForEdit(String refType, String refId) async => _questions(
+      await _client.rpc('reading_questions_for_edit', params: {'p_ref_type': refType, 'p_ref_id': refId}));
+
+  Future<void> saveQuestions(String refType, String refId, List<ReadingQuestion> questions) =>
+      _client.rpc('set_reading_questions', params: {
+        'p_ref_type': refType,
+        'p_ref_id': refId,
+        'p_questions': [for (final q in questions) q.toJson()],
+      });
+
+  static List<ReadingQuestion> _questions(Object? rows) => [
+        for (final r in (rows as List?) ?? const []) ReadingQuestion.fromJson((r as Map).cast<String, dynamic>()),
+      ];
 
   Future<void> assign({
     required String refType,
