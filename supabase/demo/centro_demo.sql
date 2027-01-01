@@ -3,7 +3,7 @@
 -- Crea el centro «Hospital Demo Instriq» y dos cuentas con las que entrar:
 --   supervisora@instriq-demo.invalid   (administra el centro)
 --   enfermera@instriq-demo.invalid     (recibe las lecturas)
--- Necesita schema_v81. Antes de ejecutar, escribir una contraseña en v_clave, en el SQL Editor.
+-- Necesita schema_v83. Antes de ejecutar, escribir una contraseña en v_clave, en el SQL Editor.
 -- NO guardarla en este archivo: el repositorio es público.
 --
 -- Se puede volver a ejecutar: deja el ejemplo como al principio y nunca toca
@@ -23,7 +23,7 @@ declare
   ws uuid; t_enf uuid; t_anes uuid; t_new uuid;
   d_check uuid; d_check1 uuid; d_check2 uuid; d_rec uuid; d_rec1 uuid; d_cole uuid; d_cole1 uuid; d_mue uuid; d_mue1 uuid;
   b_lap uuid; b_lap1 uuid; b_gen uuid; b_gen1 uuid; tarjeta uuid; tarjeta1 uuid; cir uuid; proc uuid; plan uuid;
-  esp uuid; dia date;
+  esp uuid; ficha uuid; ficha1 uuid; dia date;
   -- El resto del equipo no puede iniciar sesión.
   p uuid[] := array(select ('de300000-0000-4000-8000-00000000000' || i)::uuid from generate_series(1, 8) i);
   nombres text[] := array['Marta Soler', 'Jordi Vidal', 'Laia Ferrer', 'Carla Muñoz', 'Pau Serra', 'Núria Roca', 'Àlex Martín', 'Irene Costa'];
@@ -62,6 +62,10 @@ begin
   perform set_config('app.bypass_profile_guard', 'on', true);
   delete from reading_confirmations where organization_id = o;
   delete from reading_assignments where organization_id = o;
+  delete from reading_questions where organization_id = o;
+  delete from competencies where organization_id = o;
+  update instrument_technical_info set published_version_id = null where organization_id = o;
+  delete from instrument_technical_info where organization_id = o;
   delete from onboarding_plans where organization_id = o;
   delete from surgical_slots where organization_id = o;
   delete from procedures where organization_id = o;
@@ -216,6 +220,28 @@ begin
     (o, 'group_document', d_check, d_check2, 2, p[8], now() - interval '3 days'), (o, 'group_document', d_rec, d_rec1, 1, p[8], now() - interval '3 days'),
     (o, 'group_document', d_mue, d_mue1, 1, p[8], now() - interval '2 days'), (o, 'group_document', d_check, d_check2, 2, p[7], now() - interval '1 day');
 
+  -- Preguntas de comprensión en el recuento. Valen para la versión 1 y la 2:
+  -- en directo se aprueba la 2 y salen al confirmar la lectura.
+  insert into reading_questions (organization_id, ref_type, ref_id, questions) values (o, 'group_document', d_rec,
+    '[{"question": "¿Quién hace el recuento?", "options": ["Una sola persona, en silencio", "Dos personas, en voz alta", "Quien esté libre en ese momento"], "correct": 1},
+      {"question": "¿Qué hay que hacer antes de cerrar una cavidad?", "options": ["Un recuento", "Nada: basta con el recuento final", "Retirar el instrumental de la mesa"], "correct": 0},
+      {"question": "El recuento no cuadra. ¿Qué haces?", "options": ["Anotarlo y seguir", "Repetirlo al acabar la cirugía", "Avisar enseguida al equipo y buscar antes de cerrar"], "correct": 2}]');
+  update reading_confirmations set quiz_total = 3 where organization_id = o and ref_id = d_rec;
+
+  -- Competencias: dos al día, una que caduca pronto y una de la versión antigua.
+  insert into competencies (organization_id, workspace_id, user_id, ref_type, ref_id, title, version_number, validated_by, validated_at, valid_until) values
+    (o, ws, enf, 'tray', b_lap, 'Caja de laparoscopia básica', 1, jefa, now() - interval '20 days', v_reunion + 700),
+    (o, ws, p[3], 'group_document', d_cole, 'Colecistectomía laparoscópica', 1, p[1], now() - interval '25 days', v_reunion + 340),
+    (o, ws, p[4], 'tray', b_gen, 'Caja de cirugía general', 1, p[1], now() - interval '30 days', v_reunion + 12),
+    (o, ws, p[2], 'group_document', d_check, 'Verificación de seguridad quirúrgica', 1, p[1], now() - interval '80 days', v_reunion + 280);
+
+  -- Mantenimiento de la óptica: toca pocos días después de la reunión.
+  insert into instrument_technical_info (organization_id, workspace_id, instrument_ref_type, instrument_ref_id, created_by)
+  values (o, ws, 'catalog', 'laparoscopio', p[3]) returning id into ficha;
+  insert into instrument_technical_info_versions (info_id, version_number, status, maintenance_notes, maintenance_interval_days, last_maintenance_at, author_id, approved_by, approved_at, comment)
+  values (ficha, 1, 'published', 'Ejemplo de demostración. Revisar la lente distal, la imagen y la entrada de luz.', 180, v_reunion - 175, p[3], p[1], now() - interval '35 days', 'Primera versión') returning id into ficha1;
+  update instrument_technical_info set published_version_id = ficha1 where id = ficha;
+
   insert into onboarding_plans (organization_id, name, created_by) values (o, 'Acogida en el bloque quirúrgico', jefa) returning id into plan;
   insert into onboarding_plan_items (plan_id, ref_type, ref_id, position) values
     (plan, 'group_document', d_check, 0), (plan, 'group_document', d_rec, 1), (plan, 'group_document', d_mue, 2), (plan, 'tray', b_gen, 3);
@@ -223,10 +249,14 @@ begin
     (plan, p[7], v_reunion + 21, jefa, now() - interval '2 days'), (plan, p[8], v_reunion + 14, jefa, now() - interval '6 days');
 end $$;
 
--- Tiene que dar 10 personas, 4 documentos, 2 bandejas, 14 lecturas y 4 incidencias.
+-- Tiene que dar 10 personas, 4 documentos, 2 bandejas, 14 lecturas, 4 incidencias, 3 preguntas,
+-- 4 competencias y 1 mantenimiento.
 select (select count(*) from profiles where organization_id = o.id) as personas,
        (select count(*) from group_documents where organization_id = o.id) as documentos,
        (select count(*) from trays where organization_id = o.id) as bandejas,
        (select count(*) from reading_confirmations where organization_id = o.id) as lecturas,
-       (select count(*) from instrument_incidents where organization_id = o.id) as incidencias
+       (select count(*) from instrument_incidents where organization_id = o.id) as incidencias,
+       (select coalesce(sum(jsonb_array_length(questions)), 0) from reading_questions where organization_id = o.id) as preguntas,
+       (select count(*) from competencies where organization_id = o.id) as competencias,
+       (select count(*) from instrument_technical_info where organization_id = o.id) as mantenimientos
 from organizations o where o.id = 'de300000-0000-4000-8000-0000000000a0';
