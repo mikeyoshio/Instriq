@@ -21,6 +21,7 @@ import 'services/app_version_service.dart';
 import 'services/auth_service.dart';
 import 'services/connectivity_service.dart';
 import 'services/locale_service.dart';
+import 'services/offline_cache_service.dart';
 import 'services/progress_service.dart';
 import 'services/technique_log_service.dart';
 import 'services/push_notification_service.dart';
@@ -96,6 +97,7 @@ class _InstriqAppState extends State<InstriqApp> {
       if (state.event == AuthChangeEvent.signedOut) {
         PushNotificationService.instance.unregisterCurrentToken();
         ProgressService.instance.clear();
+        OfflineCacheService.instance.clearPrivate();
         ReminderService.instance.cancel();
       }
     });

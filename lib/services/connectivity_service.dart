@@ -35,6 +35,9 @@ class ConnectivityService {
   /// [OfflineCacheService]).
   static bool isNetworkError(Object error) {
     if (error is SocketException || error is TimeoutException) return true;
+    // Sessió caducada i renovació impossible per manca de xarxa: és xarxa, no
+    // un rebuig. Sense això, passada una hora no es feia servir cap còpia.
+    if (error is AuthRetryableFetchException) return true;
     if (error is AuthException || error is PostgrestException) return false;
     final message = error.toString().toLowerCase();
     return message.contains('socketexception') ||

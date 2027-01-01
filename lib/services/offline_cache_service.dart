@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/group_document.dart';
@@ -10,6 +11,8 @@ import '../models/public_document.dart';
 import '../models/public_instrument.dart';
 import '../models/public_tray.dart';
 import '../models/tray.dart';
+import 'auth_service.dart';
+import 'connectivity_service.dart';
 
 /// Envuelve un resultado que puede venir de red o de caché, para que la UI
 /// pueda distinguir y mostrar el aviso "sin conexión" cuando corresponda.
@@ -58,8 +61,66 @@ class OfflineCacheService {
 
   Future<void> _write(String key, dynamic jsonValue) async {
     final prefs = await _sp;
-    await prefs.setString(key, jsonEncode(jsonValue));
-    await prefs.setString('$key$_timestampSuffix', DateTime.now().toIso8601String());
+    try {
+      await prefs.setString(key, jsonEncode(jsonValue));
+      await prefs.setString('$key$_timestampSuffix', DateTime.now().toIso8601String());
+    } catch (_) {
+      // Memòria plena (al navegador el límit és d'uns 5 MB): no poder desar la
+      // còpia mai ha de fer fallar una lectura que sí que ha arribat.
+    }
+  }
+
+  // --- Còpia genèrica de files (perfil, espais, rols, agenda...) ---
+
+  static const _rowsPrefix = 'cache_rows_';
+
+  /// true mentre l'última lectura feta amb [rows] ha sortit de la còpia: la
+  /// pantalla ha de dir que les dades poden no ser les últimes.
+  final ValueNotifier<bool> showingCopy = ValueNotifier(false);
+
+  /// Quan ha fallat la xarxa per últim cop: durant mig minut es va directe a
+  /// la còpia, perquè una pantalla amb deu lectures no esperi deu vegades.
+  DateTime? _failedAt;
+
+  /// Demana files a la xarxa i en desa la resposta tal com ve; si no hi ha
+  /// xarxa, torna l'última còpia desada. La còpia és de la persona que ha
+  /// iniciat sessió ([clearPrivate] l'esborra en tancar-la). Sense còpia,
+  /// l'error surt com sempre.
+  Future<dynamic> rows(String key, Future<dynamic> Function() fetch) async {
+    final userId = AuthService.instance.currentUser?.id;
+    if (userId == null) return fetch();
+    final fullKey = '$_rowsPrefix${userId}_$key';
+    final raw = (await _sp).getString(fullKey);
+    final justFailed = _failedAt != null && DateTime.now().difference(_failedAt!) < const Duration(seconds: 30);
+    if (raw != null && (justFailed || !ConnectivityService.instance.isOnline.value)) {
+      showingCopy.value = true;
+      return jsonDecode(raw);
+    }
+    try {
+      // Amb còpia no cal esperar sempre: un wifi sense sortida a internet
+      // deixa la petició penjada en lloc de fallar.
+      final result = await (raw == null ? fetch() : fetch().timeout(const Duration(seconds: 8)));
+      if (AuthService.instance.currentUser?.id == userId) await _write(fullKey, result);
+      _failedAt = null;
+      showingCopy.value = false;
+      return result;
+    } catch (e) {
+      if (raw == null || !ConnectivityService.isNetworkError(e)) rethrow;
+      _failedAt = DateTime.now();
+      showingCopy.value = true;
+      return jsonDecode(raw);
+    }
+  }
+
+  /// En tancar la sessió: fora tot el contingut del centre desat en aquest
+  /// aparell (pot ser un ordinador compartit). La Biblioteca Pública es queda.
+  Future<void> clearPrivate() async {
+    final prefs = await _sp;
+    for (final key in prefs.getKeys().toList()) {
+      if (key.startsWith('cache_') && !key.startsWith('cache_public_')) await prefs.remove(key);
+    }
+    _failedAt = null;
+    showingCopy.value = false;
   }
 
   DateTime? _timestampFor(SharedPreferences prefs, String key) {

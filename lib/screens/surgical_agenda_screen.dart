@@ -11,6 +11,7 @@ import '../utils/relative_date_label.dart';
 import '../widgets/surgical_agenda_ics_dialog.dart';
 import 'surgical_case_screen.dart';
 import 'surgical_slot_form_screen.dart';
+import '../widgets/offline_banner.dart';
 
 /// Lista de la agenda quirúrgica de un espacio, agrupada por día. Calcada de
 /// [TraysScreen]. Tocar una fila abre [SurgicalCaseScreen] (2.0-alfa).
@@ -122,9 +123,16 @@ class _SurgicalAgendaScreenState extends State<SurgicalAgendaScreen> {
           : null,
       body: SafeArea(
         child: InstriqResponsiveContent(
-          child: _slots.isEmpty
-              ? Center(child: Text(l10n.surgicalAgendaEmptyState, textAlign: TextAlign.center))
-              : _buildList(context, l10n),
+          child: Column(
+            children: [
+              const SavedCopyBanner(),
+              Expanded(
+                child: _slots.isEmpty
+                    ? Center(child: Text(l10n.surgicalAgendaEmptyState, textAlign: TextAlign.center))
+                    : _buildList(context, l10n),
+              ),
+            ],
+          ),
         ),
       ),
     );

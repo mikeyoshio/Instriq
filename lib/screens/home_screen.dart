@@ -48,6 +48,7 @@ import '../models/reading.dart';
 import '../services/reading_service.dart';
 import '../widgets/document_review_panel.dart';
 import '../widgets/reading_panel.dart';
+import '../widgets/offline_banner.dart';
 
 /// Orden de secciones de la pantalla de Inicio (sin búsqueda activa) según el
 /// modo de trabajo — mismo espíritu que `_modeSectionOrder` en
@@ -210,6 +211,7 @@ class _HomeScreenState extends State<HomeScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         InstriqSectionHeader('${l10n.radarTitle} · ${l10n.radarSubtitle(_radarSlots.length)}'),
+        const SavedCopyBanner(),
         const SizedBox(height: InstriqSpacing.md),
         for (final slot in _radarSlots) ...[
           InstriqListItem(

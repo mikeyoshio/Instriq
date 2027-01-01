@@ -8,9 +8,13 @@ import '../models/group_document.dart' show DocumentKind;
 import 'auth_service.dart';
 import 'group_document_service.dart';
 import 'preference_card_service.dart';
+import 'procedure_service.dart';
+import 'profile_service.dart';
 import 'public_document_service.dart';
 import 'public_instrument_service.dart';
 import 'public_tray_service.dart';
+import 'surgeon_service.dart';
+import 'surgical_slot_service.dart';
 import 'tray_service.dart';
 import 'workspace_service.dart';
 
@@ -163,6 +167,12 @@ class OfflineDownloadService {
     if (AuthService.instance.currentUser != null) {
       await WorkspaceService.instance.fetchWorkspaces();
       final workspaces = WorkspaceService.instance.workspaces;
+      // Cirurgians i cites de la setmana: cada servei en desa la còpia.
+      await SurgeonService.instance.fetchForOrganization();
+      final organizationId = ProfileService.instance.organizationId;
+      if (organizationId != null) {
+        await SurgicalSlotService.instance.fetchForDay(DateTime.now(), organizationId: organizationId);
+      }
       for (var w = 0; w < workspaces.length; w++) {
         final workspace = workspaces[w];
         report(OfflineDownloadStep.workspace, w, workspaces.length, workspaceName: workspace.name);
@@ -170,6 +180,11 @@ class OfflineDownloadService {
         await GroupDocumentService.instance.fetchDocuments(DocumentKind.protocol, workspace.id);
         await TrayService.instance.fetchTrays(workspace.id);
         await PreferenceCardService.instance.fetchCards(workspace.id);
+        await WorkspaceService.instance.fetchMyRole(workspace.id);
+        final slots = await SurgicalSlotService.instance.fetchForWorkspace(workspace.id);
+        for (final id in slots.map((s) => s.procedureId).whereType<String>().toSet()) {
+          await ProcedureService.instance.fetchById(id);
+        }
 
         documentsCached += GroupDocumentService.instance.documentsOfKind(DocumentKind.technique, workspace.id).length +
             GroupDocumentService.instance.documentsOfKind(DocumentKind.protocol, workspace.id).length;

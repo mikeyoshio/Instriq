@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/surgeon.dart';
 import '../utils/fuzzy_match.dart';
+import 'offline_cache_service.dart';
 import 'profile_service.dart';
 
 /// Cirujanas/os del grupo actual (`surgeons`, ver Fase C) — RLS los aísla al
@@ -28,8 +29,8 @@ class SurgeonService {
       _surgeons = [];
       return _surgeons;
     }
-    final rows =
-        await _client.from('surgeons').select().eq('organization_id', organizationId).order('name');
+    final rows = await OfflineCacheService.instance.rows('surgeons',
+        () => _client.from('surgeons').select().eq('organization_id', organizationId).order('name'));
     _surgeons = (rows as List<dynamic>).map((r) => Surgeon.fromRow(r as Map<String, dynamic>)).toList();
     return _surgeons;
   }

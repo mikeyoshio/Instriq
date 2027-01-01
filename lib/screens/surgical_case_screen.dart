@@ -15,6 +15,7 @@ import '../utils/relative_date_label.dart';
 import '../widgets/procedure_content_view.dart';
 import 'procedure_detail_screen.dart';
 import 'surgical_slot_form_screen.dart';
+import '../widgets/offline_banner.dart';
 
 class _CaseData {
   final SurgicalSlot slot;
@@ -98,6 +99,7 @@ class _SurgicalCaseScreenState extends State<SurgicalCaseScreen> {
             builder: (context, data) => ListView(
               padding: const EdgeInsets.all(InstriqSpacing.lg),
               children: [
+                const SavedCopyBanner(),
                 _header(context, l10n, data.slot),
                 if (data.procedure != null) ...[
                   const SizedBox(height: InstriqSpacing.sm),

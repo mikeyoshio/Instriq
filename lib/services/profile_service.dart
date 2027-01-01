@@ -7,6 +7,7 @@ import '../models/work_mode.dart';
 import '../utils/invite_code.dart';
 import 'auth_service.dart';
 import 'group_document_service.dart';
+import 'offline_cache_service.dart';
 import 'preference_card_service.dart';
 import 'surgeon_service.dart';
 import 'team_service.dart';
@@ -86,18 +87,19 @@ class ProfileService {
     // Las dos consultas son independientes entre sí (la segunda solo
     // necesita user.id, ya conocido) -- se lanzan en paralelo en vez de una
     // tras otra para no duplicar la latencia de red en cada carga de perfil.
+    final cache = OfflineCacheService.instance;
     final results = await Future.wait<dynamic>([
-      _client
+      cache.rows('profile', () => _client
           .from('profiles')
           .select(
               'organization_id, is_admin, active_work_mode, organizations(name, cif, invite_code, owner_id, group_id, hospital_groups(name, group_code))')
           .eq('id', user.id)
-          .maybeSingle(),
-      _client
+          .maybeSingle()),
+      cache.rows('editable_roles', () => _client
           .from('workspace_members')
           .select('role')
           .eq('user_id', user.id)
-          .inFilter('role', ['editor', 'approver', 'administrator']),
+          .inFilter('role', ['editor', 'approver', 'administrator'])),
     ]);
     final row = results[0] as Map<String, dynamic>?;
     final editableRoles = (results[1] as List<dynamic>? ?? const [])

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
+import '../services/offline_cache_service.dart';
 
 /// Aviso discreto de "sin conexión, mostrando la última versión sincronizada".
 /// Mismo patrón visual que el resto de banners informativos de la app (ver
@@ -30,6 +31,18 @@ class OfflineBanner extends StatelessWidget {
       ),
     );
   }
+}
+
+/// [OfflineBanner] que surt sol quan el que es veu és la còpia desada a
+/// l'aparell (agenda, espais...) i desapareix quan torna la xarxa.
+class SavedCopyBanner extends StatelessWidget {
+  const SavedCopyBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+        valueListenable: OfflineCacheService.instance.showingCopy,
+        builder: (_, showing, _) => showing ? const OfflineBanner() : const SizedBox.shrink(),
+      );
 }
 
 /// Chip pequeño para marcar un elemento (borrador, tarjeta...) creado o

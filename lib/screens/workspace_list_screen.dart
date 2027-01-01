@@ -11,6 +11,7 @@ import '../services/specialty_service.dart';
 import '../services/workspace_service.dart';
 import 'workspace_detail_screen.dart';
 import 'workspace_starter_pack_screen.dart';
+import '../widgets/offline_banner.dart';
 
 /// Espacios de trabajo del grupo (p. ej. Traumatología, Neurocirugía,
 /// Formación). Cada espacio agrupa sus propias técnicas, protocolos y
@@ -222,7 +223,9 @@ class _WorkspaceListScreenState extends State<WorkspaceListScreen> {
               ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(_error!)))
               : WorkspaceService.instance.workspaces.isEmpty
                   ? _buildEmptyState(context, l10n)
-                  : ListView.builder(
+                  : Column(children: [
+                const SavedCopyBanner(),
+                Expanded(child: ListView.builder(
                   padding: const EdgeInsets.all(12),
                   itemCount: WorkspaceService.instance.workspaces.length,
                   itemBuilder: (context, index) {
@@ -251,7 +254,8 @@ class _WorkspaceListScreenState extends State<WorkspaceListScreen> {
                       ),
                     );
                   },
-                ),
+                )),
+              ]),
       ),
     );
   }

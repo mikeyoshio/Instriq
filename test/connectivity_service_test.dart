@@ -35,6 +35,10 @@ void main() {
       expect(ConnectivityService.isNetworkError(error), false);
     });
 
+    test('an expired session that cannot be renewed for lack of network is a network error', () {
+      expect(ConnectivityService.isNetworkError(AuthRetryableFetchException()), true);
+    });
+
     test('a generic exception with a network-ish message is a network error', () {
       expect(ConnectivityService.isNetworkError(Exception('Failed host lookup: no address associated')), true);
       expect(ConnectivityService.isNetworkError(Exception('Connection timeout')), true);

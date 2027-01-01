@@ -4,6 +4,7 @@ import '../models/workspace.dart';
 import '../models/workspace_member.dart';
 import '../models/workspace_role.dart';
 import 'connectivity_service.dart';
+import 'offline_cache_service.dart';
 import 'profile_service.dart';
 
 class WorkspaceService {
@@ -30,7 +31,8 @@ class WorkspaceService {
   }
 
   Future<void> fetchWorkspaces() async {
-    final rows = await _client.from('workspaces').select().order('name');
+    final rows = await OfflineCacheService.instance
+        .rows('workspaces', () => _client.from('workspaces').select().order('name'));
     _workspaces =
         (rows as List<dynamic>).map((r) => Workspace.fromRow(r as Map<String, dynamic>)).toList();
   }
@@ -95,7 +97,8 @@ class WorkspaceService {
   /// hace nada (excepción no gestionada, sin ningún aviso en pantalla).
   Future<WorkspaceRole?> fetchMyRole(String workspaceId) async {
     try {
-      final result = await _client.rpc('my_workspace_role', params: {'p_workspace_id': workspaceId});
+      final result = await OfflineCacheService.instance.rows('role_$workspaceId',
+          () => _client.rpc('my_workspace_role', params: {'p_workspace_id': workspaceId}));
       final role = WorkspaceRoleLabel.fromDb(result as String?);
       _roleCache[workspaceId] = role;
       return role;

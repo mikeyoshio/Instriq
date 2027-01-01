@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/procedure.dart';
+import 'offline_cache_service.dart';
 
 /// Procediments per espai de treball (schema_v68). Lectura directa amb RLS;
 /// escriptura només via RPC `security definer`, que valida rol i pertinença
@@ -16,18 +17,19 @@ class ProcedureService {
   static const _select = '*, procedure_items(item_type, item_id, position)';
 
   Future<List<Procedure>> fetchForWorkspace(String workspaceId) async {
-    final rows = await _client
+    final rows = await OfflineCacheService.instance.rows('procedures_$workspaceId', () => _client
         .from('procedures')
         .select(_select)
         .eq('workspace_id', workspaceId)
         .isFilter('archived_at', null)
-        .order('name');
+        .order('name'));
     return (rows as List<dynamic>).map((r) => Procedure.fromRow(r as Map<String, dynamic>)).toList();
   }
 
   Future<Procedure?> fetchById(String id) async {
-    final row = await _client.from('procedures').select(_select).eq('id', id).maybeSingle();
-    return row == null ? null : Procedure.fromRow(row);
+    final row = await OfflineCacheService.instance
+        .rows('procedure_$id', () => _client.from('procedures').select(_select).eq('id', id).maybeSingle());
+    return row == null ? null : Procedure.fromRow(row as Map<String, dynamic>);
   }
 
   /// [id] null crea un procediment nou; si no, l'actualitza (mai el mou d'espai).
