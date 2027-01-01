@@ -42,6 +42,7 @@ class SurgicalSlotService {
   }
 
   Future<SurgicalSlot?> fetchById(String id) async {
+    if (!ConnectivityService.instance.isOnline.value) return null;
     try {
       final row = await _client.from('surgical_slots').select().eq('id', id).maybeSingle();
       return row == null ? null : SurgicalSlot.fromRow(row);

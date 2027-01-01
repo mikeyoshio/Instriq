@@ -1373,6 +1373,7 @@
   "surgicalCaseTitle": "Caso",
   "surgicalCaseEditAction": "Editar la cita",
   "surgicalCaseNothingLinked": "Esta cita todavía no tiene bandeja, técnica ni preferencias enlazadas. Edítala para elegir un procedimiento.",
+  "surgicalCaseMissingOffline": "Sin conexión: falta contenido enlazado a este caso que no estaba guardado en este dispositivo.",
   "surgicalCaseCancelledLabel": "Cancelada",
   "proceduresTitle": "Procedimientos",
   "proceduresSubtitle": "Bandeja, técnica y preferencias de cada intervención, juntas",

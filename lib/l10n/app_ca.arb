@@ -1377,6 +1377,7 @@
   "surgicalCaseTitle": "Cas",
   "surgicalCaseEditAction": "Edita la cita",
   "surgicalCaseNothingLinked": "Aquesta cita encara no té safata, tècnica ni preferències enllaçades. Edita-la per triar-ne un procediment.",
+  "surgicalCaseMissingOffline": "Sense connexió: falta contingut enllaçat a aquest cas que no estava desat en aquest aparell.",
   "surgicalCaseCancelledLabel": "Cancel·lada",
   "proceduresTitle": "Procediments",
   "proceduresSubtitle": "Safata, tècnica i preferències de cada intervenció, juntes",

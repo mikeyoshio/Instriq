@@ -87,11 +87,12 @@ class TrayService {
   }
 
   Future<Tray> fetchTray(String id) async {
+    final known = trayById(id);
+    if (known != null && !ConnectivityService.instance.isOnline.value) return known;
     try {
       final row = await _client.from('trays').select(_publishedJoin).eq('id', id).single();
       return Tray.fromRow(row);
     } catch (e) {
-      final known = trayById(id);
       if (known == null || !ConnectivityService.isNetworkError(e)) rethrow;
       return known;
     }

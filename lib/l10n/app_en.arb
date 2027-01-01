@@ -1373,6 +1373,7 @@
   "surgicalCaseTitle": "Case",
   "surgicalCaseEditAction": "Edit booking",
   "surgicalCaseNothingLinked": "This booking has no tray, technique or preferences linked yet. Edit it to choose a procedure.",
+  "surgicalCaseMissingOffline": "Offline: some content linked to this case was not saved on this device.",
   "surgicalCaseCancelledLabel": "Cancelled",
   "proceduresTitle": "Procedures",
   "proceduresSubtitle": "Tray, technique and preferences for each surgery, together",

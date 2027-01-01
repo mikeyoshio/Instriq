@@ -23,6 +23,8 @@ import '../services/favorites_service.dart';
 import '../services/group_document_service.dart';
 import '../services/instrument_incident_service.dart';
 import '../services/maintenance_service.dart';
+import '../services/offline_cache_service.dart';
+import '../services/procedure_service.dart';
 import '../services/profile_service.dart';
 import '../services/recent_activity_service.dart';
 import '../services/surgeon_service.dart';
@@ -192,7 +194,23 @@ class _HomeScreenState extends State<HomeScreen> {
         SurgeonService.instance.fetchForOrganization(),
       ]);
       if (mounted) setState(() => _radarSlots = results[0] as List<SurgicalSlot>);
+      await _saveTodayCases();
     } catch (_) {}
+  }
+
+  /// Els casos d'avui s'han de poder obrir encara que després falli la xarxa:
+  /// un cop per sessió i cas, es demana el seu contingut i cada servei en desa
+  /// la còpia.
+  final _savedCases = <String>{};
+
+  Future<void> _saveTodayCases() async {
+    if (OfflineCacheService.instance.showingCopy.value) return;
+    for (final slot in _radarSlots) {
+      if (!_savedCases.add(slot.id)) continue;
+      final id = slot.procedureId;
+      await WorkspaceService.instance.fetchMyRole(slot.workspaceId);
+      await resolveCaseContent(slot, id == null ? null : await ProcedureService.instance.fetchById(id));
+    }
   }
 
   Future<void> _openCase(SurgicalSlot slot) async {

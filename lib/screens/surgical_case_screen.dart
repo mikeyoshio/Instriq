@@ -8,6 +8,7 @@ import '../l10n/app_localizations.dart';
 import '../models/procedure.dart';
 import '../models/surgical_slot.dart';
 import '../models/workspace_role.dart';
+import '../services/offline_cache_service.dart';
 import '../services/procedure_service.dart';
 import '../services/surgeon_service.dart';
 import '../services/surgical_slot_service.dart';
@@ -22,7 +23,24 @@ class _CaseData {
   final Procedure? procedure;
   final ProcedureContent content;
 
-  const _CaseData(this.slot, this.procedure, this.content);
+  /// Sense xarxa i amb coses enllaçades que no eren desades a l'aparell.
+  final bool missingOffline;
+
+  const _CaseData(this.slot, this.procedure, this.content, this.missingOffline);
+}
+
+/// Contingut del cas i si en falta res del que hi ha enllaçat. Compartit amb
+/// Inici, que el demana per als casos d'avui perquè en quedi còpia a l'aparell.
+Future<(ProcedureContent, bool missing)> resolveCaseContent(SurgicalSlot slot, Procedure? procedure) async {
+  List<String> ids(String? own, ProcedureItemType type) =>
+      caseItemIds(fromSlot: own, fromProcedure: procedure?.idsOf(type) ?? const []);
+  final trays = ids(slot.trayId, ProcedureItemType.tray);
+  final documents = ids(slot.documentId, ProcedureItemType.groupDocument);
+  final cards = ids(slot.preferenceCardId, ProcedureItemType.preferenceCard);
+  final content = await resolveProcedureContent(
+      workspaceId: slot.workspaceId, trayIds: trays, documentIds: documents, cardIds: cards);
+  final found = content.trays.length + content.documents.length + content.cards.length;
+  return (content, found < trays.length + documents.length + cards.length);
 }
 
 /// Pàgina d'un cas (2.0-alfa): una cita de l'agenda amb tot el que cal per
@@ -47,21 +65,14 @@ class _SurgicalCaseScreenState extends State<SurgicalCaseScreen> {
   Future<_CaseData> _load() async {
     final slot = await SurgicalSlotService.instance.fetchById(_slot.id) ?? _slot;
     final procedure = slot.procedureId == null ? null : await ProcedureService.instance.fetchById(slot.procedureId!);
-    final content = await resolveProcedureContent(
-      workspaceId: slot.workspaceId,
-      trayIds: caseItemIds(fromSlot: slot.trayId, fromProcedure: procedure?.idsOf(ProcedureItemType.tray) ?? const []),
-      documentIds: caseItemIds(
-          fromSlot: slot.documentId, fromProcedure: procedure?.idsOf(ProcedureItemType.groupDocument) ?? const []),
-      cardIds: caseItemIds(
-          fromSlot: slot.preferenceCardId, fromProcedure: procedure?.idsOf(ProcedureItemType.preferenceCard) ?? const []),
-    );
+    final (content, missing) = await resolveCaseContent(slot, procedure);
     if (mounted) {
       setState(() {
         _slot = slot;
         _procedure = procedure;
       });
     }
-    return _CaseData(slot, procedure, content);
+    return _CaseData(slot, procedure, content, missing && OfflineCacheService.instance.showingCopy.value);
   }
 
   Future<void> _edit() async {
@@ -118,7 +129,13 @@ class _SurgicalCaseScreenState extends State<SurgicalCaseScreen> {
                     ),
                   ),
                 ],
-                if (data.content.isEmpty)
+                if (data.missingOffline)
+                  Padding(
+                    padding: const EdgeInsets.only(top: InstriqSpacing.md),
+                    child: Text(l10n.surgicalCaseMissingOffline,
+                        style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                  ),
+                if (data.content.isEmpty && !data.missingOffline)
                   Padding(
                     padding: const EdgeInsets.only(top: InstriqSpacing.xl),
                     child: Text(l10n.surgicalCaseNothingLinked, textAlign: TextAlign.center),
