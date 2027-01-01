@@ -3,7 +3,7 @@
 -- Crea el centro «Hospital Demo Instriq» y dos cuentas con las que entrar:
 --   supervisora@instriq-demo.invalid   (administra el centro)
 --   enfermera@instriq-demo.invalid     (recibe las lecturas)
--- Antes de ejecutar, escribir una contraseña en v_clave, en el SQL Editor.
+-- Necesita schema_v81. Antes de ejecutar, escribir una contraseña en v_clave, en el SQL Editor.
 -- NO guardarla en este archivo: el repositorio es público.
 --
 -- Se puede volver a ejecutar: deja el ejemplo como al principio y nunca toca
@@ -53,6 +53,7 @@ begin
           from (select gen_random_bytes(8) as x) b, generate_series(0, 7) i),
          jefa, jefa, 'hospital'
   on conflict (id) do nothing;
+  update organizations set require_second_approver = true where id = o;
 
   -- Empezar de cero, solo en este centro.
   perform set_config('app.bypass_profile_guard', 'on', true);
@@ -62,6 +63,7 @@ begin
   delete from surgical_slots where organization_id = o;
   delete from procedures where organization_id = o;
   delete from preference_cards where organization_id = o;
+  delete from instrument_incidents where organization_id = o;
   delete from tray_preparation_sessions where organization_id = o;
   delete from trays where organization_id = o;
   delete from group_documents where organization_id = o;
@@ -130,6 +132,11 @@ begin
     p[3], p[1], now() - interval '30 days', now() - interval '31 days', 'Primera versión') returning id into d_mue1;
   update group_documents set published_version_id = d_mue1 where id = d_mue;
 
+  -- Fechas de revisión: una caducada, una que toca pronto y una lejana.
+  update group_documents set review_interval_months = 12, next_review_on = current_date - 6 where id = d_mue;
+  update group_documents set review_interval_months = 12, next_review_on = current_date + 20 where id = d_check;
+  update group_documents set review_interval_months = 24, next_review_on = current_date + 690 where id = d_rec;
+
   -- Bandejas.
   insert into trays (organization_id, workspace_id, created_by) values (o, ws, p[3]) returning id into b_lap;
   insert into tray_versions (tray_id, version_number, status, name, description, items, author_id, approved_by, approved_at, comment)
@@ -180,6 +187,18 @@ begin
       (o, ws, cir, null, null, b_gen, null, 'Hernia inguinal', 'Quirófano 1', (dia + time '17:00') at time zone 'Europe/Madrid', (dia + time '18:30') at time zone 'Europe/Madrid', p[1]);
   end loop;
 
+  -- Incidencias: una abierta, una por verificar y dos cerradas.
+  insert into instrument_incidents (organization_id, workspace_id, instrument_ref_type, instrument_ref_id, severity, status, description,
+                                    root_cause, corrective_action, reported_by, resolved_by, resolved_at, verified_by, verified_at, verification_notes, created_at) values
+    (o, ws, 'catalog', 'pinza-kelly', 'medium', 'open', 'La cremallera no aguanta cerrada en el primer diente.',
+      null, null, p[3], null, null, null, null, null, now() - interval '2 days'),
+    (o, ws, 'catalog', 'laparoscopio', 'high', 'resolved', 'Imagen borrosa: marca en la lente distal.',
+      'Golpe al retirarla de la caja sin protector.', 'Óptica enviada a reparar y protector de punta añadido a la caja.', p[2], p[1], now() - interval '5 days', null, null, null, now() - interval '9 days'),
+    (o, ws, 'catalog', 'tijera-metzenbaum', 'low', 'verified', 'No corta bien en la punta.',
+      'Desgaste por el uso.', 'Afilada y añadida a la revisión trimestral.', p[4], p[1], now() - interval '24 days', jefa, now() - interval '17 days', 'Probada en dos cirugías sin problemas.', now() - interval '28 days'),
+    (o, ws, 'catalog', 'trocar', 'medium', 'verified', 'Faltaba un trocar al abrir la caja.',
+      'Recuento incompleto al montar la caja.', 'Recuento de la caja con doble firma.', p[2], p[1], now() - interval '48 days', jefa, now() - interval '41 days', 'Cuatro semanas sin faltas.', now() - interval '52 days');
+
   -- Lecturas: leído, pendiente y versión antigua.
   insert into reading_assignments (organization_id, workspace_id, ref_type, ref_id, team_id, due_date, assigned_by) values
     (o, ws, 'group_document', d_check, t_enf, current_date + 14, jefa), (o, ws, 'group_document', d_check, t_anes, current_date + 14, jefa),
@@ -201,9 +220,10 @@ begin
     (plan, p[7], current_date + 21, jefa, now() - interval '2 days'), (plan, p[8], current_date + 14, jefa, now() - interval '6 days');
 end $$;
 
--- Tiene que dar 10 personas, 4 documentos, 2 bandejas y 14 lecturas.
+-- Tiene que dar 10 personas, 4 documentos, 2 bandejas, 14 lecturas y 4 incidencias.
 select (select count(*) from profiles where organization_id = o.id) as personas,
        (select count(*) from group_documents where organization_id = o.id) as documentos,
        (select count(*) from trays where organization_id = o.id) as bandejas,
-       (select count(*) from reading_confirmations where organization_id = o.id) as lecturas
+       (select count(*) from reading_confirmations where organization_id = o.id) as lecturas,
+       (select count(*) from instrument_incidents where organization_id = o.id) as incidencias
 from organizations o where o.id = 'de300000-0000-4000-8000-0000000000a0';
