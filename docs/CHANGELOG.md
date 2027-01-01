@@ -473,7 +473,7 @@ Amb això es tanquen les 6 propostes confirmades com a reals pel document de pro
   - Etiquetes amb QR per a les safates: el codi obre la fitxa al navegador.
   - Manteniment: Avui avisa 30 dies abans segons la fitxa tècnica, i «Fet» n'apunta la data a l'auditoria.
   - Corregit: editar un protocol publicat en perdia consumibles, posició, anestèsia i sutures, i restaurar una versió, l'especialitat. Ho evita el servidor, també amb apps antigues.
-  - Corregit: «Comparar versions» fallava a Android i Windows si hi havia llistes (passos, instrumental…), i qui aprova no podia veure el contingut d'un document nou.
+  - Corregit: «Comparar versions» fallava a Android i Windows si hi havia llistes (passos, instrumental…), i qui aprova no podia veure el contingut d'un document nou. Al mòbil, el nom ja surt sencer a la fitxa de safates, protocols i targetes.
 - **Privacitat i contacte de seguretat** (2027-01-01). La política diu qui allotja cada part (web a Cloudflare, app web a Vercel), que l'app web baixa components de Google, que el progrés se sincronitza amb compte i que les còpies caduquen en 35 dies. Nous `SECURITY.md` i `/.well-known/security.txt`.
 - **1.5.2** (2026-12-29, pubspec 1.5.2+17, MSIX 1.5.2.0, `schema_v80_remove_veterinary.sql`, executat): fora Veterinària. Instriq és instrumental de cirurgia humana.
   - Retirades l'especialitat, el tipus de centre i 20 fitxes; el circuit de Bain passa a Anestesiologia, reescrit per a persones. 829 fitxes, 21 especialitats. Sanitat militar es manté.

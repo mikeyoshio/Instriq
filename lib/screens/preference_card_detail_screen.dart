@@ -273,6 +273,11 @@ class _PreferenceCardDetailScreenState extends State<PreferenceCardDetailScreen>
               child: ListView(
               padding: const EdgeInsets.all(20),
               children: [
+                // Al mòbil les icones de la barra tapen el títol.
+                if (MediaQuery.sizeOf(context).width < 600) ...[
+                  Text(published?.procedureName ?? l10n.unpublished, style: Theme.of(context).textTheme.titleLarge),
+                  const SizedBox(height: 12),
+                ],
                 if (_ownPendingDraft != null) ...[
                   Card(
                     color: Theme.of(context).colorScheme.secondaryContainer,
