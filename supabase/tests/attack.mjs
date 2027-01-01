@@ -89,6 +89,44 @@ r=await as('editA',`select * from my_pending_readings()`); t('el plan de acogida
 r=await as('apprA',`select id,name,(select count(*) from onboarding_plan_items i where i.plan_id=p.id)::int n from onboarding_plans p`); t('la supervisión SI ve los planes con su contenido',r.rows.length===1&&r.rows[0].n===1,r.err||'');
 r=await as('adminB',`select * from onboarding_progress($1)`,[plan]); t('otro centro no ve el progreso del plan',r.rows.length===0);
 
+if(+(process.argv[2]||999)>=81){
+console.log('\n3b. Fecha de revisión y segunda persona (v81)');
+const nextOn=async id=>(await sys(`select next_review_on::text d, review_interval_months m from group_documents where id=$1`,[id]))[0];
+for(const n of ['editA','readA','adminB']){ r=await as(n,`select set_document_review($1,12)`,[doc.document_id]); t(n+' no pone fecha de revisión',!!r.err,r.err||''); }
+r=await as('editA',`update group_documents set next_review_on='2099-01-01',review_interval_months=1 where id=$1`,[doc.document_id]); t('ni escribiendo la columna a mano',(await nextOn(doc.document_id)).d===null,r.err||'');
+r=await as('apprA',`update group_documents set next_review_on='2099-01-01' where id=$1`,[doc.document_id]); t('ni quien aprueba, a mano',(await nextOn(doc.document_id)).d===null,r.err||'');
+for(const m of [0,-1,61]){ r=await as('apprA',`select set_document_review($1,$2)`,[doc.document_id,m]); t('plazo '+m+' rechazado',!!r.err); }
+r=await as('apprA',`select set_document_review($1,1)`,[doc.document_id]); t('quien aprueba SI pone fecha',!r.err&&(await nextOn(doc.document_id)).m===1,r.err||'');
+r=await as('apprA',`select * from my_documents_to_review()`); t('a 31 días todavía no avisa, a 30 o menos sí',r.rows.length===((await sys(`select (next_review_on<=current_date+30)::int x from group_documents where id=$1`,[doc.document_id]))[0].x),r.err||'');
+await sys(`update group_documents set next_review_on=current_date-3 where id=$1`,[doc.document_id]);
+r=await as('apprA',`select * from my_documents_to_review()`); t('caducado SI sale a quien aprueba',r.rows.length===1&&r.rows[0].title==='Protocolo',r.err||'');
+for(const n of ['editA','readA','adminB']){ r=await as(n,`select * from my_documents_to_review()`); t('... y no a '+n,!r.err&&r.rows.length===0,r.err||''); }
+r=await as(null,`select * from my_documents_to_review()`); t('... ni a un anónimo',!!r.err);
+await must('apprA',`select set_document_review($1,1)`,[doc.document_id]);
+t('«sigue vigente» renueva la fecha y queda en la auditoría',(await sys(`select (next_review_on>current_date) ok from group_documents where id=$1`,[doc.document_id]))[0].ok&&(await sys(`select count(*)::int c from audit_log where action='document_reviewed' and entity_id=$1`,[doc.document_id]))[0].c===1);
+const draft=async who=>{const v=(await must(who,`insert into group_document_versions(document_id,version_number,status,title,author_id) select $1::uuid,max(version_number)+1,'draft','Protocolo',$2::uuid from group_document_versions where document_id=$1::uuid returning id`,[doc.document_id,uid(who)]))[0].id; await must(who,`select submit_group_document_version_for_review($1)`,[v]); return v;};
+await sys(`update group_documents set next_review_on=current_date-3 where id=$1`,[doc.document_id]);
+await must('apprA',`select approve_group_document_version($1)`,[await draft('apprA')]);
+t('sin la opción, quien aprueba SI puede aprobar lo suyo; y publicar renueva la fecha',(await sys(`select (next_review_on>current_date) ok from group_documents where id=$1`,[doc.document_id]))[0].ok);
+for(const n of ['apprA','editA','readA']){ r=await as(n,`select set_require_second_approver(true)`); t(n+' no activa la segunda persona',!!r.err,r.err||''); }
+r=await as('adminA',`update organizations set require_second_approver=true where id=$1`,[A.id]); t('ni la administración escribiendo la columna a mano',!!r.err,r.err||'');
+await must('adminA',`select set_require_second_approver(true)`);
+t('la administración SI la activa, solo en su centro y con registro',(await sys(`select string_agg(name,',') n from organizations where require_second_approver`))[0].n==='Centro A'&&(await sys(`select count(*)::int c from audit_log where action='second_approver_changed'`))[0].c===1);
+let own=await draft('apprA');
+r=await as('apprA',`select approve_group_document_version($1)`,[own]); t('con la opción, el autor no aprueba lo suyo',/altra persona/.test(r.err||''),r.err||'');
+t('... y la versión anterior sigue publicada',(await sys(`select count(*)::int c from group_document_versions v join group_documents d on d.published_version_id=v.id where d.id=$1 and v.status='published' and v.id<>$2`,[doc.document_id,own]))[0].c===1);
+r=await as('adminA',`select approve_group_document_version($1)`,[own]); t('... pero otra persona SI',!r.err,r.err||'');
+const own2=(await must('adminA',`select * from create_tray($1)`,[W]))[0]; await must('adminA',`update tray_versions set name='S' where id=$1`,[own2.id]); await must('adminA',`select submit_tray_version_for_review($1)`,[own2.id]);
+r=await as('adminA',`select approve_tray_version($1)`,[own2.id]); t('tampoco la administración, en bandejas',/altra persona/.test(r.err||''),r.err||'');
+const own3=(await must('apprA',`select * from create_preference_card($1)`,[W]))[0]; await must('apprA',`update preference_card_versions set procedure_name='C' where id=$1`,[own3.id]); await must('apprA',`select submit_preference_card_version_for_review($1)`,[own3.id]);
+r=await as('apprA',`select approve_preference_card_version($1)`,[own3.id]); t('ni en tarjetas',/altra persona/.test(r.err||''),r.err||'');
+const own4=await as('apprA',`select * from create_custom_instrument($1)`,[W]); if(own4.err) console.log('   (instrumento: '+own4.err+')'); else { const i4=own4.rows[0].id; await as('apprA',`update custom_instrument_versions set name='I' where id=$1`,[i4]); await as('apprA',`select submit_custom_instrument_version_for_review($1)`,[i4]);
+ r=await as('apprA',`select approve_custom_instrument_version($1)`,[i4]); t('ni en instrumental propio',/altra persona/.test(r.err||''),r.err||''); }
+const own5=await as('apprA',`select * from create_sterilization_method('catalog','x',$1,$2,'vapor')`,[A.id,W]); if(own5.err) console.log('   (esterilización: '+own5.err+')'); else { const v5=(await sys(`select id from instrument_sterilization_method_versions where author_id=$1 order by created_at desc limit 1`,[uid('apprA')]))[0]?.id; await as('apprA',`select submit_sterilization_method_version_for_review($1)`,[v5]);
+ r=await as('apprA',`select approve_sterilization_method_version($1)`,[v5]); t('ni en esterilización',/altra persona/.test(r.err||''),r.err||''); }
+await must('adminA',`select set_require_second_approver(false)`);
+}
+
 console.log('\n4. Personas y cuentas');
 await must('adminA',`insert into team_members(team_id,user_id) values($1,$2)`,[teamA,uid('userB')]).catch(()=>{});
 r=await as('apprA',`select * from reading_status('group_document',$1)`,[doc.document_id]); t('añadir a mano a alguien de otro centro no revela su nombre',!r.rows.some(x=>x.user_id===uid('userB')));

@@ -44,13 +44,14 @@ import 'trays_screen.dart';
 import 'workspace_list_screen.dart';
 import '../models/reading.dart';
 import '../services/reading_service.dart';
+import '../widgets/document_review_panel.dart';
 import '../widgets/reading_panel.dart';
 
 /// Orden de secciones de la pantalla de Inicio (sin búsqueda activa) según el
 /// modo de trabajo — mismo espíritu que `_modeSectionOrder` en
 /// lib/models/work_mode.dart, pero para las secciones del Home en vez de las
 /// de una ficha de instrumento.
-enum HomeSectionKey { radar, pendingReading, startHere, pendingApproval, openIncidents, traysToPrepare, teamProgress, recent, favorites }
+enum HomeSectionKey { radar, pendingReading, documentsToReview, startHere, pendingApproval, openIncidents, traysToPrepare, teamProgress, recent, favorites }
 
 // 2.0-beta: sense Dreceres (el seu contingut viu a Cercar, El meu equip i
 // Aprèn). Revisió pendent i incidències obertes surten només si n'hi ha.
@@ -123,6 +124,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<List<_PendingApprovalItem>>? _pendingApprovalsFuture;
   Future<List<InstrumentIncident>>? _openIncidentsFuture;
   Future<List<PendingReading>>? _pendingReadingsFuture;
+  Future<List<({String id, String title, DateTime nextReviewOn})>>? _toReviewFuture;
 
   (int, int)? _learningPathProgress;
   List<SurgicalSlot> _radarSlots = const [];
@@ -162,6 +164,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _pendingApprovalsFuture = null;
     _openIncidentsFuture = null;
     _pendingReadingsFuture = null;
+    _toReviewFuture = null;
     _loadGroupContent();
     _loadRecentAndFavorites();
     _loadLearningPathProgress();
@@ -396,6 +399,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _pendingApprovalsFuture = null;
     _openIncidentsFuture = null;
     _pendingReadingsFuture = null;
+    _toReviewFuture = null;
     await Future.wait([_loadGroupContent(), _loadRecentAndFavorites()]);
     if (mounted) setState(() {});
   }
@@ -552,12 +556,18 @@ class _HomeScreenState extends State<HomeScreen> {
     // cirurgies, és el més urgent; si no n'hi ha, la secció no apareix.
     // "Pendent de llegir" (schema_v77) just després del Radar per a tothom:
     // és feina assignada per la supervisió, sovint amb data límit.
-    final order = [HomeSectionKey.radar, HomeSectionKey.pendingReading, ..._sectionOrderForMode(mode)];
+    final order = [
+      HomeSectionKey.radar,
+      HomeSectionKey.pendingReading,
+      HomeSectionKey.documentsToReview,
+      ..._sectionOrderForMode(mode),
+    ];
     final sections = <Widget>[];
     for (final key in order) {
       final section = switch (key) {
         HomeSectionKey.radar => _buildRadarSection(context, l10n),
         HomeSectionKey.pendingReading => _buildPendingReadingSection(context, l10n),
+        HomeSectionKey.documentsToReview => _buildDocumentsToReviewSection(context, l10n),
         HomeSectionKey.startHere => _buildStartHereSection(context, l10n),
         HomeSectionKey.pendingApproval => _buildPendingApprovalSection(context, l10n),
         HomeSectionKey.openIncidents => _buildOpenIncidentsSection(context, l10n),
@@ -648,6 +658,41 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTap: () async {
                   await openReadingRef(context, item.refType, item.refId);
                   if (mounted) setState(() => _pendingReadingsFuture = null);
+                },
+              ),
+              const SizedBox(height: InstriqSpacing.sm),
+            ],
+          ],
+        );
+      },
+    );
+  }
+
+  /// Protocols i tècniques amb la revisió caducada o a menys de 30 dies
+  /// (schema_v81). El servidor només en torna a qui aprova.
+  Widget? _buildDocumentsToReviewSection(BuildContext context, AppLocalizations l10n) {
+    if (!ProfileService.instance.hasHospital) return null;
+    _toReviewFuture ??= GroupDocumentService.instance
+        .fetchToReview()
+        .catchError((_) => <({String id, String title, DateTime nextReviewOn})>[]);
+    return FutureBuilder(
+      future: _toReviewFuture,
+      builder: (context, snapshot) {
+        final items = snapshot.data ?? const [];
+        if (items.isEmpty) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            InstriqSectionHeader(l10n.homeToReviewTitle(items.length)),
+            const SizedBox(height: InstriqSpacing.md),
+            for (final item in items) ...[
+              InstriqListItem(
+                icon: Icons.event_repeat_outlined,
+                title: item.title,
+                subtitle: reviewDateText(context, item.nextReviewOn),
+                onTap: () async {
+                  await openReadingRef(context, 'group_document', item.id);
+                  if (mounted) setState(() => _toReviewFuture = null);
                 },
               ),
               const SizedBox(height: InstriqSpacing.sm),

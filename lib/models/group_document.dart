@@ -19,6 +19,10 @@ extension DocumentKindLabel on DocumentKind {
   }
 }
 
+/// La revisión caduca al día siguiente de su fecha, no el mismo día.
+bool isReviewOverdue(DateTime nextReviewOn, DateTime now) =>
+    DateTime(now.year, now.month, now.day).isAfter(nextReviewOn);
+
 /// Cabecera de un documento de conocimiento propio de un grupo: técnica
 /// quirúrgica o protocolo. El contenido vive en [GroupDocumentVersion] — esta
 /// clase solo identifica el documento y, si existe, su versión publicada.
@@ -31,6 +35,11 @@ class GroupDocument {
   final String? publishedVersionId;
   final GroupDocumentVersion? publishedVersion;
 
+  /// Cada cuántos meses hay que revisarlo y cuándo toca (schema_v81). Nulos
+  /// si nadie le ha puesto fecha de revisión.
+  final int? reviewIntervalMonths;
+  final DateTime? nextReviewOn;
+
   const GroupDocument({
     required this.id,
     required this.kind,
@@ -39,6 +48,8 @@ class GroupDocument {
     this.createdAt,
     this.publishedVersionId,
     this.publishedVersion,
+    this.reviewIntervalMonths,
+    this.nextReviewOn,
   });
 
   Map<String, dynamic> toRow({required String organizationId}) => {
@@ -59,6 +70,8 @@ class GroupDocument {
       createdAt: createdAt,
       publishedVersionId: publishedVersionId ?? this.publishedVersionId,
       publishedVersion: publishedVersion ?? this.publishedVersion,
+      reviewIntervalMonths: reviewIntervalMonths,
+      nextReviewOn: nextReviewOn,
     );
   }
 
@@ -72,6 +85,8 @@ class GroupDocument {
       createdAt: row['created_at'] != null ? DateTime.tryParse(row['created_at'] as String) : null,
       publishedVersionId: row['published_version_id'] as String?,
       publishedVersion: versionRow != null ? GroupDocumentVersion.fromRow(versionRow) : null,
+      reviewIntervalMonths: row['review_interval_months'] as int?,
+      nextReviewOn: DateTime.tryParse(row['next_review_on'] as String? ?? ''),
     );
   }
 
@@ -85,5 +100,7 @@ class GroupDocument {
         'created_at': createdAt?.toIso8601String(),
         'published_version_id': publishedVersionId,
         'published_version': publishedVersion?.toCacheRow(),
+        'review_interval_months': reviewIntervalMonths,
+        'next_review_on': nextReviewOn?.toIso8601String(),
       };
 }

@@ -4,6 +4,7 @@ import '../design_system/components/instriq_responsive_content.dart';
 import '../l10n/app_localizations.dart';
 import '../models/audit_entry.dart';
 import '../services/audit_service.dart';
+import '../services/pdf_export.dart';
 import '../utils/audit_label.dart';
 
 /// Log de auditoría: quién hizo qué y cuándo sobre acciones sensibles del
@@ -58,6 +59,12 @@ class _AuditLogScreenState extends State<AuditLogScreen> {
       appBar: AppBar(
         title: Text(l10n.auditLogTitle),
         actions: [
+          if (_entries.isNotEmpty)
+            IconButton(
+              onPressed: () => exportAuditLogPdf(entries: _entries, l10n: l10n),
+              icon: const Icon(Icons.picture_as_pdf_outlined),
+              tooltip: l10n.exportPdfAction,
+            ),
           IconButton(onPressed: _load, icon: const Icon(Icons.refresh), tooltip: l10n.refreshTooltip),
         ],
       ),
@@ -104,6 +111,9 @@ class _AuditEntryTile extends StatelessWidget {
     'document_version_submitted': Icons.send_outlined,
     'document_created': Icons.note_add_outlined,
     'document_deleted': Icons.delete_outline,
+    'document_reviewed': Icons.event_available_outlined,
+    'document_review_scheduled': Icons.event_outlined,
+    'second_approver_changed': Icons.people_outline,
     'document_duplicated': Icons.copy_outlined,
     'workspace_member_role_changed': Icons.manage_accounts_outlined,
     'hospital_ownership_transferred': Icons.swap_horiz,

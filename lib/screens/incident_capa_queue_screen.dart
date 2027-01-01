@@ -7,10 +7,12 @@ import '../design_system/tokens.dart';
 import '../l10n/app_localizations.dart';
 import '../models/instrument_incident.dart';
 import '../services/instrument_incident_service.dart';
+import '../services/pdf_export.dart';
 import '../services/profile_service.dart';
 import '../services/workspace_service.dart';
 import '../widgets/instrument_incident_dialogs.dart';
 import '../widgets/instrument_incident_label.dart';
+import 'sterilization_review_queue_support.dart';
 
 /// Cola CAPA agregada de toda la organización (ISO 9001 8.7/10.2): antes,
 /// una incidencia solo era visible desde la ficha concreta del instrumento al
@@ -42,6 +44,34 @@ class _IncidentCapaQueueScreenState extends State<IncidentCapaQueueScreen> {
     }
     _workspaceNameById = {for (final w in WorkspaceService.instance.workspaces) w.id: w.name};
     return InstrumentIncidentService.instance.fetchForOrganization();
+  }
+
+  /// Informe con todas las incidencias, también las verificadas (que la cola
+  /// no muestra): es la evidencia de que se registran, se corrigen y se cierran.
+  Future<void> _exportPdf() async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final incidents = await InstrumentIncidentService.instance.fetchForOrganization(includeVerified: true);
+      final members = await ProfileService.instance.fetchMembers();
+      final instrumentNames = await resolveInstrumentNames(incidents.map((i) => SterilizationHeaderInfo(
+            id: i.id ?? '',
+            organizationId: i.organizationId,
+            instrumentRefType: i.instrumentRefType,
+            instrumentRefId: i.instrumentRefId,
+            workspaceName: null,
+          )));
+      await exportIncidentReportPdf(
+        organizationName: ProfileService.instance.organizationName ?? '',
+        incidents: incidents,
+        instrumentNames: instrumentNames,
+        workspaceNames: _workspaceNameById,
+        memberNames: {for (final m in members) m.id: m.displayName ?? ''},
+        l10n: l10n,
+      );
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.genericError(e.toString()))));
+    }
   }
 
   void _reload() => _asyncViewKey.currentState?.reload();
@@ -133,7 +163,17 @@ class _IncidentCapaQueueScreenState extends State<IncidentCapaQueueScreen> {
     final l10n = AppLocalizations.of(context)!;
     final canAct = ProfileService.instance.isAdmin || ProfileService.instance.canApproveAnyWorkspace;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.incidentCapaQueueTitle)),
+      appBar: AppBar(
+        title: Text(l10n.incidentCapaQueueTitle),
+        actions: [
+          if (canAct)
+            IconButton(
+              icon: const Icon(Icons.picture_as_pdf_outlined),
+              tooltip: l10n.exportPdfAction,
+              onPressed: _exportPdf,
+            ),
+        ],
+      ),
       body: SafeArea(
         child: InstriqResponsiveContent(
           child: InstriqAsyncView<List<InstrumentIncident>>(

@@ -49,6 +49,7 @@ import 'specialty_detail_screen.dart';
 import 'suture_detail_screen.dart';
 import 'tag_detail_screen.dart';
 import 'tray_detail_screen.dart';
+import '../widgets/document_review_panel.dart';
 import '../widgets/reading_panel.dart';
 
 class GroupDocumentDetailScreen extends StatefulWidget {
@@ -559,7 +560,9 @@ class _GroupDocumentDetailScreenState extends State<GroupDocumentDetailScreen> {
               child: Text(l10n.docNotPublishedYet),
             )
           else ...[
-            InstriqStaleContentBanner(approvedAt: published.approvedAt),
+            // Con fecha de revisión propia, el aviso genérico de 12 meses sobra.
+            if (_document.nextReviewOn == null) InstriqStaleContentBanner(approvedAt: published.approvedAt),
+            DocumentReviewPanel(document: _document, canReview: canApprove, onChanged: _refreshDocument),
             ReadingPanel(refType: _refType, refId: _document.id, canSupervise: canApprove, title: published.title),
             if (_specialty != null || published.specialty != null) ...[
               _specialty != null

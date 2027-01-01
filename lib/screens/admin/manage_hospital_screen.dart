@@ -32,6 +32,9 @@ class _ManageHospitalScreenState extends State<ManageHospitalScreen> {
   List<GroupSiblingOrganization> _siblingOrganizations = [];
   String? _error;
 
+  /// null: todavía no se sabe (o falta schema_v81) y no se muestra.
+  bool? _secondApprover;
+
   @override
   void initState() {
     super.initState();
@@ -53,6 +56,11 @@ class _ManageHospitalScreenState extends State<ManageHospitalScreen> {
       }
       if (ProfileService.instance.hasGroup) {
         _siblingOrganizations = await ProfileService.instance.fetchGroupSiblingOrganizations();
+      }
+      try {
+        _secondApprover = await ProfileService.instance.fetchRequireSecondApprover();
+      } catch (_) {
+        _secondApprover = null;
       }
     } catch (e) {
       if (mounted) _error = AppLocalizations.of(context)!.manageMembersLoadError(e.toString());
@@ -298,6 +306,18 @@ class _ManageHospitalScreenState extends State<ManageHospitalScreen> {
     }
   }
 
+  Future<void> _setSecondApprover(bool enabled) async {
+    setState(() => _secondApprover = enabled);
+    try {
+      await ProfileService.instance.setRequireSecondApprover(enabled);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _secondApprover = !enabled);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.genericError(e.toString()))));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -323,7 +343,7 @@ class _ManageHospitalScreenState extends State<ManageHospitalScreen> {
                           Text(l10n.inviteCodeLabel, style: Theme.of(context).textTheme.labelLarge),
                           const SizedBox(height: 8),
                           SelectableText(
-                            profile.inviteCode ?? 'â€”',
+                            profile.inviteCode ?? '—',
                             style: Theme.of(context)
                                 .textTheme
                                 .headlineMedium
@@ -344,6 +364,17 @@ class _ManageHospitalScreenState extends State<ManageHospitalScreen> {
                       ),
                     ),
                   ),
+                  if (_secondApprover != null) ...[
+                    const SizedBox(height: 24),
+                    Card(
+                      child: SwitchListTile(
+                        value: _secondApprover!,
+                        onChanged: _setSecondApprover,
+                        title: Text(l10n.secondApproverTitle),
+                        subtitle: Text(l10n.secondApproverSubtitle),
+                      ),
+                    ),
+                  ],
                   if (profile.hasGroup) ...[
                     const SizedBox(height: 24),
                     Card(

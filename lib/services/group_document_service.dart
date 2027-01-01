@@ -116,6 +116,25 @@ class GroupDocumentService {
     throw StateError('Sin conexión y sin datos cacheados para este documento.');
   }
 
+  /// Pone ([months]), renueva (el mismo plazo: "sigue vigente") o quita (null)
+  /// la fecha de revisión. Solo quien aprueba en el espacio (schema_v81).
+  Future<void> setReview(String documentId, int? months) =>
+      _client.rpc('set_document_review', params: {'p_document_id': documentId, 'p_months': months});
+
+  /// Documentos con la revisión caducada o que toca en los próximos 30 días,
+  /// de los espacios donde aprueba quien pregunta.
+  Future<List<({String id, String title, DateTime nextReviewOn})>> fetchToReview() async {
+    final rows = await _client.rpc('my_documents_to_review') as List<dynamic>;
+    return [
+      for (final r in rows.cast<Map<String, dynamic>>())
+        (
+          id: r['document_id'] as String,
+          title: r['title'] as String? ?? '',
+          nextReviewOn: DateTime.parse(r['next_review_on'] as String),
+        ),
+    ];
+  }
+
   Future<List<GroupDocumentVersion>> fetchVersionHistory(String documentId) async {
     if (ConnectivityService.instance.isOnline.value) {
       try {

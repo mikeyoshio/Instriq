@@ -128,6 +128,14 @@ String auditActionLabel(AppLocalizations l10n, AuditEntry entry) {
       return l10n.auditActionSurgicalSlotCancelled;
     case 'surgical_agenda_ics_token_regenerated':
       return l10n.auditActionSurgicalAgendaIcsTokenRegenerated;
+    case 'document_reviewed':
+      return l10n.auditActionDocumentReviewed;
+    case 'document_review_scheduled':
+      return l10n.auditActionDocumentReviewScheduled;
+    case 'second_approver_changed':
+      return entry.metadata['enabled'] == true
+          ? l10n.auditActionSecondApproverOn
+          : l10n.auditActionSecondApproverOff;
     default:
       return entry.action;
   }

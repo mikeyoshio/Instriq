@@ -301,6 +301,21 @@ class ProfileService {
     throw StateError('No se pudo generar un código único. Inténtalo de nuevo.');
   }
 
+  /// Si el centro exige que apruebe una persona distinta de quien escribe
+  /// (schema_v81). Aparte de [loadProfile]: solo lo necesita la pantalla de
+  /// administración, y así un fallo aquí no impide cargar el perfil.
+  Future<bool> fetchRequireSecondApprover() async {
+    final row = await _client
+        .from('organizations')
+        .select('require_second_approver')
+        .eq('id', _organizationId!)
+        .single();
+    return row['require_second_approver'] as bool;
+  }
+
+  Future<void> setRequireSecondApprover(bool enabled) =>
+      _client.rpc('set_require_second_approver', params: {'p_enabled': enabled});
+
   Future<List<HospitalMember>> fetchMembers() async {
     if (_organizationId == null) return [];
     final rows = await _client

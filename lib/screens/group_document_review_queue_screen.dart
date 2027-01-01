@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../design_system/components/instriq_review_queue.dart';
 import '../l10n/app_localizations.dart';
@@ -22,6 +23,10 @@ import 'sterilization_review_queue_support.dart';
 import 'technical_info_diff_screen.dart';
 import 'tray_diff_screen.dart';
 import 'reading_status_screen.dart';
+
+/// El centro puede exigir que apruebe otra persona (schema_v81).
+String _approveErrorText(AppLocalizations l10n, Object e) =>
+    e is PostgrestException && e.hint == 'second_approver' ? l10n.secondApproverError : l10n.approveError(e.toString());
 
 /// Cola de aprobación de todo el grupo: versiones en revisión, visible solo
 /// para administradores (hacen de aprobador hasta que exista el rol
@@ -139,7 +144,7 @@ class _DocumentReviewQueueState extends State<_DocumentReviewQueue> {
       cancelLabel: l10n.cancel,
       approveSuccessMessage: l10n.changeApprovedSnackbar,
       rejectSuccessMessage: l10n.changeReturnedSnackbar,
-      approveErrorMessage: (e) => l10n.approveError(e.toString()),
+      approveErrorMessage: (e) => _approveErrorText(l10n, e),
       rejectErrorMessage: (e) => l10n.rejectError(e.toString()),
       errorMessage: (e) => l10n.reviewQueueLoadError(e.toString()),
       retryLabel: l10n.retry,
@@ -229,7 +234,7 @@ class _TrayReviewQueueState extends State<_TrayReviewQueue> {
       cancelLabel: l10n.cancel,
       approveSuccessMessage: l10n.changeApprovedSnackbar,
       rejectSuccessMessage: l10n.changeReturnedSnackbar,
-      approveErrorMessage: (e) => l10n.approveError(e.toString()),
+      approveErrorMessage: (e) => _approveErrorText(l10n, e),
       rejectErrorMessage: (e) => l10n.rejectError(e.toString()),
       errorMessage: (e) => l10n.reviewQueueLoadError(e.toString()),
       retryLabel: l10n.retry,
@@ -311,7 +316,7 @@ class _PreferenceCardReviewQueueState
       cancelLabel: l10n.cancel,
       approveSuccessMessage: l10n.changeApprovedSnackbar,
       rejectSuccessMessage: l10n.changeReturnedSnackbar,
-      approveErrorMessage: (e) => l10n.approveError(e.toString()),
+      approveErrorMessage: (e) => _approveErrorText(l10n, e),
       rejectErrorMessage: (e) => l10n.rejectError(e.toString()),
       errorMessage: (e) => l10n.reviewQueueLoadError(e.toString()),
       retryLabel: l10n.retry,
@@ -397,7 +402,7 @@ class _SterilizationMethodReviewQueueState extends State<_SterilizationMethodRev
       cancelLabel: l10n.cancel,
       approveSuccessMessage: l10n.changeApprovedSnackbar,
       rejectSuccessMessage: l10n.changeReturnedSnackbar,
-      approveErrorMessage: (e) => l10n.approveError(e.toString()),
+      approveErrorMessage: (e) => _approveErrorText(l10n, e),
       rejectErrorMessage: (e) => l10n.rejectError(e.toString()),
       errorMessage: (e) => l10n.reviewQueueLoadError(e.toString()),
       retryLabel: l10n.retry,
@@ -476,7 +481,7 @@ class _TechnicalInfoReviewQueueState extends State<_TechnicalInfoReviewQueue> {
       cancelLabel: l10n.cancel,
       approveSuccessMessage: l10n.changeApprovedSnackbar,
       rejectSuccessMessage: l10n.changeReturnedSnackbar,
-      approveErrorMessage: (e) => l10n.approveError(e.toString()),
+      approveErrorMessage: (e) => _approveErrorText(l10n, e),
       rejectErrorMessage: (e) => l10n.rejectError(e.toString()),
       errorMessage: (e) => l10n.reviewQueueLoadError(e.toString()),
       retryLabel: l10n.retry,
@@ -544,7 +549,7 @@ class _CustomInstrumentReviewQueueState extends State<_CustomInstrumentReviewQue
       cancelLabel: l10n.cancel,
       approveSuccessMessage: l10n.changeApprovedSnackbar,
       rejectSuccessMessage: l10n.changeReturnedSnackbar,
-      approveErrorMessage: (e) => l10n.approveError(e.toString()),
+      approveErrorMessage: (e) => _approveErrorText(l10n, e),
       rejectErrorMessage: (e) => l10n.rejectError(e.toString()),
       errorMessage: (e) => l10n.reviewQueueLoadError(e.toString()),
       retryLabel: l10n.retry,

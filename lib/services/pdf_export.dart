@@ -1,13 +1,18 @@
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 import '../l10n/app_localizations.dart';
+import '../models/audit_entry.dart';
 import '../models/custom_instrument.dart';
 import '../models/group_document_version.dart';
+import '../models/instrument_incident.dart';
 import '../models/preference_card.dart';
 import '../models/tray.dart';
 import '../models/reading.dart';
+import '../utils/audit_label.dart';
+import '../widgets/instrument_incident_label.dart';
 
 /// Genera el PDF del checklist de una bandeja publicada y lo manda al
 /// diálogo nativo de imprimir/guardar de la plataforma (incluido el diálogo
@@ -52,7 +57,7 @@ Future<void> exportTrayChecklistPdf({
     specialtyLabel: specialtyLabel,
     versionNumber: published.versionNumber,
     l10n: l10n,
-    body: table,
+    body: [table],
     observations: published.observations,
   );
 }
@@ -118,7 +123,7 @@ Future<void> exportGroupDocumentPdf({
     specialtyLabel: specialtyLabel,
     versionNumber: published.versionNumber,
     l10n: l10n,
-    body: body,
+    body: [body],
     observations: null,
   );
 }
@@ -163,7 +168,7 @@ Future<void> exportPreferenceCardPdf({
     specialtyLabel: null,
     versionNumber: published.versionNumber,
     l10n: l10n,
-    body: table,
+    body: [table],
     observations: published.generalNotes,
   );
 }
@@ -171,12 +176,17 @@ Future<void> exportPreferenceCardPdf({
 Future<void> _layoutAndPrint({
   required String title,
   required String? specialtyLabel,
-  required int versionNumber,
+  int? versionNumber,
   required AppLocalizations l10n,
-  required pw.Widget body,
+  // Una lista, no una columna: una tabla dentro de una columna no puede pasar
+  // de página y el PDF entero falla.
+  required List<pw.Widget> body,
   required String? observations,
 }) async {
-  final doc = pw.Document();
+  // Helvetica (la fuente por defecto del PDF) no tiene «—», «€» ni comillas
+  // tipográficas: esos caracteres salen de Inter.
+  final inter = pw.Font.ttf(await rootBundle.load('assets/fonts/Inter.ttf'));
+  final doc = pw.Document(theme: pw.ThemeData.withFont(fontFallback: [inter]));
   final generatedOn = DateTime.now();
 
   doc.addPage(
@@ -190,11 +200,12 @@ Future<void> _layoutAndPrint({
         ],
         pw.SizedBox(height: 2),
         pw.Text(
-          '${l10n.pdfGeneratedOn(_formatDate(generatedOn))} · ${l10n.pdfVersionLabel(versionNumber)}',
+          [l10n.pdfGeneratedOn(_formatDate(generatedOn)), if (versionNumber != null) l10n.pdfVersionLabel(versionNumber)]
+              .join(' · '),
           style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey600),
         ),
         pw.SizedBox(height: 16),
-        body,
+        ...body,
         if ((observations ?? '').trim().isNotEmpty) ...[
           pw.SizedBox(height: 16),
           pw.Text(l10n.pdfObservationsLabel, style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 11)),
@@ -247,39 +258,156 @@ Future<void> exportReadingReportPdf({
     versionNumber: versionNumber,
     l10n: l10n,
     observations: null,
-    body: pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        pw.Text(l10n.readingStatusSummary(done, rows.length), style: const pw.TextStyle(fontSize: 11)),
-        pw.SizedBox(height: 10),
-        pw.Table(
-          border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
-          columnWidths: const {
-            0: pw.FlexColumnWidth(3),
-            1: pw.FlexColumnWidth(2),
-            2: pw.FlexColumnWidth(3),
-            3: pw.FlexColumnWidth(2),
-          },
-          children: [
-            pw.TableRow(
-              decoration: const pw.BoxDecoration(color: PdfColors.grey200),
-              children: [
-                _cell(l10n.readingReportPerson, bold: true),
-                _cell(l10n.readingReportVia, bold: true),
-                _cell(l10n.readingReportState, bold: true),
-                _cell(l10n.readingReportDate, bold: true),
-              ],
-            ),
-            for (final r in rows)
-              pw.TableRow(children: [
-                _cell(r.displayName.isEmpty ? '—' : r.displayName),
-                _cell(r.via ?? '—'),
-                _cell(state(r)),
-                _cell(r.confirmedAt == null ? '—' : _formatDate(r.confirmedAt!)),
-              ]),
-          ],
+    body: [
+      pw.Text(l10n.readingStatusSummary(done, rows.length), style: const pw.TextStyle(fontSize: 11)),
+      pw.SizedBox(height: 10),
+      pw.Table(
+        border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
+        columnWidths: const {
+          0: pw.FlexColumnWidth(3),
+          1: pw.FlexColumnWidth(2),
+          2: pw.FlexColumnWidth(3),
+          3: pw.FlexColumnWidth(2),
+        },
+        children: [
+          pw.TableRow(
+              repeat: true,
+            decoration: const pw.BoxDecoration(color: PdfColors.grey200),
+            children: [
+              _cell(l10n.readingReportPerson, bold: true),
+              _cell(l10n.readingReportVia, bold: true),
+              _cell(l10n.readingReportState, bold: true),
+              _cell(l10n.readingReportDate, bold: true),
+            ],
+          ),
+          for (final r in rows)
+            pw.TableRow(children: [
+              _cell(r.displayName.isEmpty ? '—' : r.displayName),
+              _cell(r.via ?? '—'),
+              _cell(state(r)),
+              _cell(r.confirmedAt == null ? '—' : _formatDate(r.confirmedAt!)),
+            ]),
+        ],
+      ),
+    ],
+  );
+}
+
+/// Informe de incidencias y acciones correctivas del centro. No dice quién
+/// comunicó cada una, a propósito: un informe que señala a quien avisa hace
+/// que se avise menos. Sí quién la resolvió y quién la verificó.
+// ponytail: todas las incidencias (la API corta en 1000); filtro por fechas si algún centro lo pide.
+Future<void> exportIncidentReportPdf({
+  required String organizationName,
+  required List<InstrumentIncident> incidents,
+  required Map<String, String> instrumentNames,
+  required Map<String, String> workspaceNames,
+  required Map<String, String> memberNames,
+  required AppLocalizations l10n,
+}) {
+  int count(IncidentStatus s) => incidents.where((i) => i.status == s).length;
+  String who(String? id) {
+    final name = memberNames[id] ?? '';
+    return name.isEmpty ? l10n.deletedUserLabel : name;
+  }
+
+  pw.Widget line(String label, String? text) => (text ?? '').trim().isEmpty
+      ? pw.SizedBox()
+      : pw.RichText(
+          overflow: pw.TextOverflow.span,
+          text: pw.TextSpan(
+            style: const pw.TextStyle(fontSize: 10),
+            children: [
+              pw.TextSpan(text: '$label: ', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+              pw.TextSpan(text: text),
+            ],
+          ),
+        );
+
+  return _layoutAndPrint(
+    title: l10n.incidentCapaQueueTitle,
+    specialtyLabel: organizationName,
+    l10n: l10n,
+    observations: null,
+    body: [
+      pw.Text(
+        l10n.incidentReportSummary(
+          incidents.length,
+          count(IncidentStatus.open),
+          count(IncidentStatus.resolved),
+          count(IncidentStatus.verified),
         ),
+        style: const pw.TextStyle(fontSize: 11),
+      ),
+      for (final i in incidents) ...[
+        pw.SizedBox(height: 10),
+        pw.Divider(height: 1, thickness: 0.5, color: PdfColors.grey400),
+        pw.SizedBox(height: 6),
+        pw.Text(
+          [
+            if (i.createdAt != null) _formatDate(i.createdAt!.toLocal()),
+            instrumentNames[i.instrumentRefId] ?? i.instrumentRefId,
+          ].join(' · '),
+          style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold),
+        ),
+        pw.Text(
+          [
+            '${l10n.incidentSeverityLabel}: ${incidentSeverityValueLabel(l10n, i.severity)}',
+            incidentStatusValueLabel(l10n, i.status),
+            i.workspaceId == null ? l10n.incidentOrganizationScopeLabel : (workspaceNames[i.workspaceId] ?? ''),
+          ].where((s) => s.isNotEmpty).join(' · '),
+          style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+        ),
+        pw.SizedBox(height: 3),
+        line(l10n.descriptionLabel, i.description),
+        line(l10n.rootCauseLabel, i.rootCause),
+        line(l10n.correctiveActionLabel, i.correctiveAction),
+        line(l10n.resolutionNotesLabel, i.resolutionNotes),
+        if (i.resolvedAt != null)
+          line(l10n.incidentStatusValueResolved, '${who(i.resolvedBy)}, ${_formatDate(i.resolvedAt!.toLocal())}'),
+        if (i.verifiedAt != null)
+          line(l10n.incidentStatusValueVerified, '${who(i.verifiedBy)}, ${_formatDate(i.verifiedAt!.toLocal())}'),
+        line(l10n.verificationNotesLabel, i.verificationNotes),
       ],
-    ),
+    ],
+  );
+}
+
+/// El registro de auditoría que se ve en pantalla. Con las fechas de la
+/// primera y la última acción, para que se sepa qué periodo cubre.
+Future<void> exportAuditLogPdf({required List<AuditEntry> entries, required AppLocalizations l10n}) {
+  String date(AuditEntry e) => e.createdAt == null ? '' : _formatDate(e.createdAt!.toLocal());
+  return _layoutAndPrint(
+    title: l10n.auditLogTitle,
+    specialtyLabel: l10n.auditReportSummary(entries.length, date(entries.last), date(entries.first)),
+    l10n: l10n,
+    observations: null,
+    body: [
+      pw.Table(
+        border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
+        columnWidths: const {0: pw.FlexColumnWidth(2), 1: pw.FlexColumnWidth(3), 2: pw.FlexColumnWidth(6)},
+        children: [
+          pw.TableRow(
+            repeat: true,
+            decoration: const pw.BoxDecoration(color: PdfColors.grey200),
+            children: [
+              _cell(l10n.readingReportDate, bold: true),
+              _cell(l10n.readingReportPerson, bold: true),
+              _cell(l10n.auditReportAction, bold: true),
+            ],
+          ),
+          for (final e in entries)
+            pw.TableRow(children: [
+              _cell(date(e)),
+              _cell(e.actorDisplayName ?? l10n.deletedUserLabel),
+              _cell([
+                auditActionLabel(l10n, e),
+                auditEntityDescription(l10n, e),
+                e.workspaceName,
+              ].whereType<String>().join(' · ')),
+            ]),
+        ],
+      ),
+    ],
   );
 }
